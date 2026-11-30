@@ -28,6 +28,7 @@ function App() {
   const [overview, setOverview] = useState(null);
   const [overviewLoading, setOverviewLoading] = useState(false);
   const [overviewError, setOverviewError] = useState("");
+  const [transactionFormRequest, setTransactionFormRequest] = useState(0);
 
   useEffect(() => {
     if (!getStoredAccessToken()) {
@@ -155,6 +156,7 @@ function App() {
           <div><span className="eyebrow">PERSONAL FINANCE</span><h1>Overview</h1></div>
           <div className="topbar-actions">
             <span className="date-label">Your financial snapshot</span>
+            <button className="primary-button" type="button" onClick={() => setTransactionFormRequest((value) => value + 1)}>＋ Add transaction</button>
             <button className="logout-button" type="button" onClick={handleLogout}>Log out</button>
           </div>
         </header>
@@ -188,7 +190,7 @@ function App() {
           <BudgetManager />
         </section>
 
-        <TransactionManager />
+        <TransactionManager addFormRequest={transactionFormRequest} />
         <p className="demo-note">{overviewError ? overviewError + " Use the transactions section to review your saved records." : "Balance and monthly totals are calculated from your saved transactions. The spending chart is still illustrative sample data."}</p>
       </main>
     </div>

@@ -34,7 +34,7 @@ function formatDate(value) {
   });
 }
 
-function TransactionManager() {
+function TransactionManager({ addFormRequest = 0 }) {
   const [transactions, setTransactions] = useState([]);
   const [categories, setCategories] = useState([]);
   const [filter, setFilter] = useState("all");
@@ -50,6 +50,10 @@ function TransactionManager() {
   const [saving, setSaving] = useState(false);
   const [deletingId, setDeletingId] = useState(null);
   const [refreshVersion, setRefreshVersion] = useState(0);
+
+  useEffect(() => {
+    if (addFormRequest > 0) openCreateForm();
+  }, [addFormRequest]);
 
   useEffect(() => {
     getCategories().then((result) => setCategories(result.categories || [])).catch(() => setCategories([]));
