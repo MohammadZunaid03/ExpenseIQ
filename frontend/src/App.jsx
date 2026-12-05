@@ -32,6 +32,7 @@ function App() {
   const [transactionFormRequest, setTransactionFormRequest] = useState(0);
   const [weeklySpending, setWeeklySpending] = useState([]);
   const [weeklySpendingError, setWeeklySpendingError] = useState("");
+  const [transactionRefreshVersion, setTransactionRefreshVersion] = useState(0);
 
   useEffect(() => {
     if (!getStoredAccessToken()) {
@@ -68,11 +69,12 @@ function App() {
     return () => {
       cancelled = true;
     };
-  }, [authStatus]);
+  }, [authStatus, transactionRefreshVersion]);
 
   useEffect(() => {
     if (authStatus !== "signed-in") return undefined;
     let cancelled = false;
+    setWeeklySpendingError("");
     getWeeklySpending()
       .then((result) => {
         if (!cancelled) setWeeklySpending(result.weeks || []);
@@ -83,7 +85,7 @@ function App() {
     return () => {
       cancelled = true;
     };
-  }, [authStatus]);
+  }, [authStatus, transactionRefreshVersion]);
 
   function handleAuthenticated(result) {
     storeAccessToken(result.accessToken);
@@ -222,7 +224,7 @@ function App() {
           <BudgetManager />
         </section>
 
-        <TransactionManager addFormRequest={transactionFormRequest} />
+        <TransactionManager addFormRequest={transactionFormRequest} onTransactionsChanged={() => setTransactionRefreshVersion((value) => value + 1)} />
         <p className="demo-note">{overviewError ? overviewError + " Use the transactions section to review your saved records." : "Balance, monthly totals and weekly spending are calculated from your saved transactions."}</p>
       </main>
     </div>
