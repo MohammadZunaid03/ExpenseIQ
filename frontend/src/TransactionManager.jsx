@@ -34,7 +34,7 @@ function formatDate(value) {
   });
 }
 
-function TransactionManager({ addFormRequest = 0 }) {
+function TransactionManager({ addFormRequest = 0, onTransactionsChanged = () => {} }) {
   const [transactions, setTransactions] = useState([]);
   const [categories, setCategories] = useState([]);
   const [filter, setFilter] = useState("all");
@@ -144,6 +144,7 @@ function TransactionManager({ addFormRequest = 0 }) {
       setEditingId(null);
       setForm(emptyForm());
       setRefreshVersion((value) => value + 1);
+      onTransactionsChanged();
     } catch (error) {
       setFormError(error.message || "Could not save this transaction.");
     } finally {
@@ -162,6 +163,7 @@ function TransactionManager({ addFormRequest = 0 }) {
       await deleteTransaction(transaction.id);
       setNotice("Transaction deleted.");
       setRefreshVersion((value) => value + 1);
+      onTransactionsChanged();
     } catch (error) {
       setLoadError(error.message || "Could not delete this transaction.");
     } finally {
