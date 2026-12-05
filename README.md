@@ -138,6 +138,30 @@ npm run db:migrate
 
 The overview endpoint requires a bearer token and scopes its aggregate query to the authenticated user. Percentage change is returned as null when the previous month has no activity but the current month does, because a percentage increase from zero is undefined.
 
+## Weekly spending analytics API
+
+| Method | Endpoint | Purpose |
+| --- | --- | --- |
+| GET | /api/overview/weekly-spending | Return expense totals for the current week and previous three weeks |
+
+The weekly spending endpoint requires a bearer token. It returns four calendar-week buckets, including zero-value weeks, and aggregates only expense transactions belonging to the authenticated user. Weeks begin on Monday according to PostgreSQL's week truncation rules.
+
+Example response:
+
+~~~json
+{
+  "success": true,
+  "weeks": [
+    { "weekStart": "2026-11-16", "totalSpent": "125.00" },
+    { "weekStart": "2026-11-23", "totalSpent": "0.00" },
+    { "weekStart": "2026-11-30", "totalSpent": "90.50" },
+    { "weekStart": "2026-12-07", "totalSpent": "20.00" }
+  ]
+}
+~~~
+
+The dashboard uses this endpoint for its weekly spending chart and refreshes the chart and financial summary after a transaction is created, edited, or deleted.
+
 ## Categories and budgets API
 
 All category and budget endpoints require the Authorization: Bearer <access-token> header and are scoped to the signed-in user.
