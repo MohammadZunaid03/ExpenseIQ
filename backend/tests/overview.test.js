@@ -79,3 +79,40 @@ test("overview returns zero totals for a new account", async (t) => {
   assert.equal(payload.overview.incomeChange, 0);
   assert.equal(payload.overview.expenseChange, 0);
 });
+
+
+test("weekly spending returns four user-scoped weeks including weeks with no expenses", async (t) => {
+  const pool = {
+    queries: [],
+    async query(sql, params) {
+      this.queries.push({ sql, params });
+      return {
+        rows: [
+          { weekStart: "2026-11-16", totalSpent: "125.00" },
+          { weekStart: "2026-11-23", totalSpent: "0.00" },
+          { weekStart: "2026-11-30", totalSpent: "90.50" },
+          { weekStart: "2026-12-07", totalSpent: "20.00" },
+        ],
+      };
+    },
+  };
+  const api = await startOverviewApi(t, pool);
+  const response = await fetch(api.url + "/weekly-spending", {
+    headers: { Authorization: "Bearer " + api.token },
+  });
+  const payload = await response.json();
+
+  assert.equal(response.status, 200);
+  assert.equal(payload.success, true);
+  assert.equal(payload.weeks.length, 4);
+  assert.equal(payload.weeks[1].totalSpent, "0.00");
+  assert.match(pool.queries[0].sql, /transactions\.user_id = \$1/);
+  assert.match(pool.queries[0].sql, /transactions\.type = 'expense'/);
+  assert.deepEqual(pool.queries[0].params, [USER_A]);
+});
+
+test("weekly spending endpoint requires authentication", async (t) => {
+  const api = await startOverviewApi(t, createOverviewPool());
+  const response = await fetch(api.url + "/weekly-spending");
+  assert.equal(response.status, 401);
+});
