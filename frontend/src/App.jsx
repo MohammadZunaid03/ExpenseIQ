@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import AuthScreen from "./AuthScreen.jsx";
 import TransactionManager from "./TransactionManager.jsx";
 import BudgetManager from "./BudgetManager.jsx";
+import { formatWeekLabel, getWeeklyBarHeight, summarizeWeeklySpending } from "./lib/weeklySpending.js";
 import {
   clearAccessToken,
   getCurrentUser,
@@ -133,8 +134,7 @@ function App() {
       icon: "↗",
     },
   ];
-  const weeklyMaximum = Math.max(1, ...weeklySpending.map((week) => Number(week.totalSpent) || 0));
-  const weeklyTotal = weeklySpending.reduce((sum, week) => sum + (Number(week.totalSpent) || 0), 0);
+  const { maximum: weeklyMaximum, total: weeklyTotal } = summarizeWeeklySpending(weeklySpending);
   const initials = (user?.fullName || "User")
     .split(/\s+/)
     .slice(0, 2)
@@ -207,12 +207,12 @@ function App() {
                   <div className="bars" aria-label="Weekly spending based on saved expense transactions">
                     {weeklySpending.map((week) => {
                       const amount = Number(week.totalSpent) || 0;
-                      const height = amount === 0 ? 2 : Math.max(6, (amount / weeklyMaximum) * 100);
+                      const height = getWeeklyBarHeight(amount, weeklyMaximum);
                       return <span className="bar" title={currency.format(amount)} style={{ height: height + "%" }} key={week.weekStart} />;
                     })}
                   </div>
                   <div className="chart-labels">
-                    {weeklySpending.map((week) => <span key={week.weekStart}>{new Date(week.weekStart + "T00:00:00").toLocaleDateString("en-IN", { day: "numeric", month: "short" })}</span>)}
+                    {weeklySpending.map((week) => <span key={week.weekStart}>{formatWeekLabel(week.weekStart)}</span>)}
                   </div>
                 </>
               ) : (
