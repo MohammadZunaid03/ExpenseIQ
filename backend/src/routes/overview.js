@@ -69,6 +69,47 @@ export function createOverviewRouter({ getPool = getDatabasePool } = {}) {
     });
   });
 
+  router.get("/weekly-spending", async (request, response) => {
+    const pool = getPool();
+    if (!pool) {
+      return response.status(503).json({
+        success: false,
+        message: "Weekly spending is unavailable because the database is not configured.",
+      });
+    }
+
+    const result = await pool.query(`
+      WITH weeks AS (
+        SELECT generate_series(
+          date_trunc('week', CURRENT_DATE) - INTERVAL '3 weeks',
+          date_trunc('week', CURRENT_DATE),
+          INTERVAL '1 week'
+        )::date AS week_start
+      )
+      SELECT
+        weeks.week_start AS "weekStart",
+        COALESCE(SUM(transactions.amount), 0)::numeric(12,2) AS "totalSpent"
+      FROM weeks
+      LEFT JOIN transactions
+        ON transactions.user_id = $1
+        AND transactions.type = 'expense'
+        AND transactions.transaction_date >= weeks.week_start
+        AND transactions.transaction_date < weeks.week_start + INTERVAL '1 week'
+      GROUP BY weeks.week_start
+      ORDER BY weeks.week_start
+    `, [request.user.id]);
+
+    return response.status(200).json({
+      success: true,
+      weeks: result.rows.map((row) => ({
+        weekStart: typeof row.weekStart === "string"
+          ? row.weekStart.slice(0, 10)
+          : row.weekStart.toISOString().slice(0, 10),
+        totalSpent: String(row.totalSpent || "0.00"),
+      })),
+    });
+  });
+
   return router;
 }
 
