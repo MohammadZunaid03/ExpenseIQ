@@ -8,6 +8,7 @@ import {
   getStoredAccessToken,
   storeAccessToken,
   getOverview,
+  getWeeklySpending,
 } from "./lib/api.js";
 
 const currency = new Intl.NumberFormat("en-IN", {
@@ -29,6 +30,8 @@ function App() {
   const [overviewLoading, setOverviewLoading] = useState(false);
   const [overviewError, setOverviewError] = useState("");
   const [transactionFormRequest, setTransactionFormRequest] = useState(0);
+  const [weeklySpending, setWeeklySpending] = useState([]);
+  const [weeklySpendingError, setWeeklySpendingError] = useState("");
 
   useEffect(() => {
     if (!getStoredAccessToken()) {
@@ -61,6 +64,21 @@ function App() {
       })
       .finally(() => {
         if (!cancelled) setOverviewLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [authStatus]);
+
+  useEffect(() => {
+    if (authStatus !== "signed-in") return undefined;
+    let cancelled = false;
+    getWeeklySpending()
+      .then((result) => {
+        if (!cancelled) setWeeklySpending(result.weeks || []);
+      })
+      .catch((error) => {
+        if (!cancelled) setWeeklySpendingError(error.message || "Could not load weekly spending.");
       });
     return () => {
       cancelled = true;
@@ -113,6 +131,8 @@ function App() {
       icon: "↗",
     },
   ];
+  const weeklyMaximum = Math.max(1, ...weeklySpending.map((week) => Number(week.totalSpent) || 0));
+  const weeklyTotal = weeklySpending.reduce((sum, week) => sum + (Number(week.totalSpent) || 0), 0);
   const initials = (user?.fullName || "User")
     .split(/\s+/)
     .slice(0, 2)
@@ -179,11 +199,23 @@ function App() {
           <article className="panel spending-panel" id="reports">
             <div className="panel-heading"><div><h3>Spending overview</h3><p>Your spending activity at a glance</p></div><button className="select-button" type="button">This month⌄</button></div>
             <div className="chart-placeholder">
-              <div className="chart-total"><span>Total spent</span><strong>₹7,440</strong><small>Monthly sample data</small></div>
-              <div className="bars" aria-label="Illustrative weekly spending chart">
-                {[38, 58, 44, 76, 52, 88, 64, 48, 70, 56, 94, 62].map((height, index) => <span className={index === 10 ? "bar highlight" : "bar"} style={{ height: height + "%" }} key={index} />)}
-              </div>
-              <div className="chart-labels"><span>Week 1</span><span>Week 2</span><span>Week 3</span><span>Week 4</span></div>
+              <div className="chart-total"><span>Last 4 weeks</span><strong>{currency.format(weeklyTotal)}</strong><small>{weeklySpendingError || "Expense transactions · INR"}</small></div>
+              {weeklySpending.length > 0 ? (
+                <>
+                  <div className="bars" aria-label="Weekly spending based on saved expense transactions">
+                    {weeklySpending.map((week) => {
+                      const amount = Number(week.totalSpent) || 0;
+                      const height = amount === 0 ? 2 : Math.max(6, (amount / weeklyMaximum) * 100);
+                      return <span className="bar" title={currency.format(amount)} style={{ height: height + "%" }} key={week.weekStart} />;
+                    })}
+                  </div>
+                  <div className="chart-labels">
+                    {weeklySpending.map((week) => <span key={week.weekStart}>{new Date(week.weekStart + "T00:00:00").toLocaleDateString("en-IN", { day: "numeric", month: "short" })}</span>)}
+                  </div>
+                </>
+              ) : (
+                <p className="transaction-state" role="status">{weeklySpendingError || "No weekly spending data is available yet."}</p>
+              )}
             </div>
           </article>
 
@@ -191,7 +223,7 @@ function App() {
         </section>
 
         <TransactionManager addFormRequest={transactionFormRequest} />
-        <p className="demo-note">{overviewError ? overviewError + " Use the transactions section to review your saved records." : "Balance and monthly totals are calculated from your saved transactions. The spending chart is still illustrative sample data."}</p>
+        <p className="demo-note">{overviewError ? overviewError + " Use the transactions section to review your saved records." : "Balance, monthly totals and weekly spending are calculated from your saved transactions."}</p>
       </main>
     </div>
   );
