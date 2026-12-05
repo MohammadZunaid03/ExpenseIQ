@@ -123,3 +123,7 @@ export function deleteBudget(id) {
 export function getOverview() {
   return request("/overview");
 }
+
+export function getWeeklySpending() {
+  return request("/overview/weekly-spending");
+}
