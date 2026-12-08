@@ -67,9 +67,9 @@ function TransactionManager({ addFormRequest = 0, onTransactionsChanged = () => 
   }, [addFormRequest]);
 
   useEffect(() => {
-    if (!formOpen || addFormRequest === 0) return;
+    if (!formOpen) return;
     transactionFormRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
-  }, [formOpen, addFormRequest]);
+  }, [formOpen]);
 
   useEffect(() => {
     getCategories().then((result) => setCategories(result.categories || [])).catch(() => setCategories([]));
