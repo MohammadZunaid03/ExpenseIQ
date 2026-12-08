@@ -2,7 +2,7 @@
 
 **Smart Expense & Budget Manager** — a full-stack personal finance application focused on helping people track income, understand spending, manage budgets, and build healthier financial habits.
 
-> Current status: Users can register and sign in, manage their own income and expense transactions, create and manage categories, and create, edit, delete and track live budgets. The overview balance and monthly income/expense cards are calculated from the signed-in user's saved transactions. The spending chart remains illustrative sample data.
+> Current status: Users can register and sign in, manage their own income and expense transactions, create and manage categories, and create, edit, delete and track live budgets. The overview balance, monthly income/expense cards, and weekly spending chart are calculated from the signed-in user's saved transactions.
 
 ## Technology stack
 
@@ -231,9 +231,10 @@ The signed-in dashboard includes a transaction form and live transaction list co
 - Edit or delete their own records
 - Search title and description
 - Filter by all transactions, income, or expenses
+- Choose a payment method from the available dropdown options (older saved custom values remain selectable when editing)
 - See loading, API error, retry, and empty states
 
-The dashboard also includes live budget management. Users can create, edit and delete budgets, choose an expense category or track all expenses, and see spending, remaining balance and percentage used. The overview cards now use the authenticated overview API and reflect the account's saved transaction history. The spending chart remains illustrative sample data until weekly analytics are implemented.
+The dashboard also includes live budget management. Users can create, edit and delete budgets, choose an expense category or track all expenses, and see spending, remaining balance and percentage used. The overview cards and weekly spending chart use authenticated APIs and reflect the signed-in user's saved transaction history. The weekly chart covers the current week and previous three weeks.
 
 ## Run tests and build
 
