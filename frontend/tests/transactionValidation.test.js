@@ -40,3 +40,30 @@ test("enforces optional field limits", () => {
   assert.ok(result.errors.paymentMethod);
   assert.ok(result.errors.description);
 });
+
+
+test("accepts boundary-length titles and valid two-decimal amounts", () => {
+  const result = validateTransactionForm({
+    ...validForm,
+    amount: "9999999999.99",
+    title: "T".repeat(160),
+  });
+  assert.deepEqual(result, { isValid: true, errors: {} });
+});
+
+test("rejects malformed amount strings and unsupported transaction types", () => {
+  for (const amount of ["", "  ", "1e3", "1.2.3", "01.00", "1,000"]) {
+    assert.ok(validateTransactionForm({ ...validForm, amount }).errors.amount, "Expected invalid amount: " + JSON.stringify(amount));
+  }
+  assert.ok(validateTransactionForm({ ...validForm, type: "transfer" }).errors.type);
+});
+
+test("rejects missing dates and overlong titles", () => {
+  const result = validateTransactionForm({
+    ...validForm,
+    transactionDate: "",
+    title: "T".repeat(161),
+  });
+  assert.ok(result.errors.transactionDate);
+  assert.ok(result.errors.title);
+});

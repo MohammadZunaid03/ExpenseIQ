@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   createTransaction,
   getCategories,
@@ -7,6 +7,16 @@ import {
   updateTransaction,
 } from "./lib/api.js";
 import { validateTransactionForm } from "./lib/transactionValidation.js";
+
+const PAYMENT_METHOD_OPTIONS = [
+  "UPI",
+  "Cash",
+  "Debit Card",
+  "Credit Card",
+  "Net Banking",
+  "Bank Transfer",
+  "Other",
+];
 
 const currency = new Intl.NumberFormat("en-IN", {
   style: "currency",
@@ -50,10 +60,16 @@ function TransactionManager({ addFormRequest = 0, onTransactionsChanged = () => 
   const [saving, setSaving] = useState(false);
   const [deletingId, setDeletingId] = useState(null);
   const [refreshVersion, setRefreshVersion] = useState(0);
+  const transactionFormRef = useRef(null);
 
   useEffect(() => {
     if (addFormRequest > 0) openCreateForm();
   }, [addFormRequest]);
+
+  useEffect(() => {
+    if (!formOpen) return;
+    transactionFormRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+  }, [formOpen]);
 
   useEffect(() => {
     getCategories().then((result) => setCategories(result.categories || [])).catch(() => setCategories([]));
@@ -212,7 +228,7 @@ function TransactionManager({ addFormRequest = 0, onTransactionsChanged = () => 
       )}
 
       {formOpen && (
-        <form className="transaction-form" onSubmit={handleSubmit}>
+        <form ref={transactionFormRef} className="transaction-form" onSubmit={handleSubmit}>
           <div className="transaction-form-heading">
             <h4>{editingId ? "Edit transaction" : "Add a transaction"}</h4>
             <span>Fields marked with * are required</span>
@@ -276,14 +292,15 @@ function TransactionManager({ addFormRequest = 0, onTransactionsChanged = () => 
             </label>
             <label>
               <span>Payment method</span>
-              <input
-                name="paymentMethod"
-                type="text"
-                maxLength="30"
-                value={form.paymentMethod}
-                onChange={handleFieldChange}
-                placeholder="UPI, cash, card..."
-              />
+              <select name="paymentMethod" value={form.paymentMethod} onChange={handleFieldChange}>
+                <option value="">Select payment method</option>
+                {!PAYMENT_METHOD_OPTIONS.includes(form.paymentMethod) && form.paymentMethod && (
+                  <option value={form.paymentMethod}>{form.paymentMethod} (saved value)</option>
+                )}
+                {PAYMENT_METHOD_OPTIONS.map((method) => (
+                  <option value={method} key={method}>{method}</option>
+                ))}
+              </select>
               {formErrors.paymentMethod && <small>{formErrors.paymentMethod}</small>}
             </label>
             <label className="transaction-field-wide">
