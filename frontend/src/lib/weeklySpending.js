@@ -18,8 +18,12 @@ export function getWeeklyBarHeight(amount, maximum) {
 }
 
 export function formatWeekLabel(weekStart) {
-  if (typeof weekStart !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(weekStart)) return "—";
-  const date = new Date(weekStart + "T00:00:00");
-  if (Number.isNaN(date.getTime())) return "—";
-  return date.toLocaleDateString("en-IN", { day: "numeric", month: "short" });
+  if (typeof weekStart !== "string" || !/^\\d{4}-\\d{2}-\\d{2}$/.test(weekStart)) return "—";
+  const date = new Date(weekStart + "T00:00:00.000Z");
+  if (Number.isNaN(date.getTime()) || date.toISOString().slice(0, 10) !== weekStart) return "—";
+  return date.toLocaleDateString("en-IN", {
+    day: "numeric",
+    month: "short",
+    timeZone: "UTC",
+  });
 }
