@@ -75,7 +75,13 @@ export function createTransactionsRouter({ getPool = getDatabasePool } = {}) {
     if (startDate) addCondition("transaction_date >=", startDate);
     if (endDate) addCondition("transaction_date <=", endDate);
     if (search) {
+      // Treat user input literally instead of interpreting SQL LIKE wildcards.
+      const escapedSearch = search.replace(/[\\%_]/g, "\\    if (search) {
       values.push("%" + search + "%");
+      const searchPlaceholder = "$" + values.length;
+      conditions.push("(title ILIKE " + searchPlaceholder + " OR COALESCE(description, '') ILIKE " + searchPlaceholder + ")");
+    }");
+      values.push("%" + escapedSearch + "%");
       const searchPlaceholder = "$" + values.length;
       conditions.push("(title ILIKE " + searchPlaceholder + " OR COALESCE(description, '') ILIKE " + searchPlaceholder + ")");
     }
