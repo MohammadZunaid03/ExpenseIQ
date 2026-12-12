@@ -116,3 +116,36 @@ test("weekly spending endpoint requires authentication", async (t) => {
   const response = await fetch(api.url + "/weekly-spending");
   assert.equal(response.status, 401);
 });
+
+test("category analytics returns user-scoped monthly categories and six-month cash flow", async (t) => {
+  const pool = {
+    queries: [],
+    async query(sql, params) {
+      this.queries.push({ sql, params });
+      if (sql.includes('AS "categoryName"')) {
+        return { rows: [{ categoryName: "Food", color: "#123456", amount: "1250.00" }] };
+      }
+      return { rows: [{ monthStart: "2026-12-01", income: "8000.00", expenses: "2500.00" }] };
+    },
+  };
+  const api = await startOverviewApi(t, pool);
+  const response = await fetch(api.url + "/category-spending", {
+    headers: { Authorization: "Bearer " + api.token },
+  });
+  const payload = await response.json();
+
+  assert.equal(response.status, 200);
+  assert.deepEqual(payload.categories, [{ categoryName: "Food", color: "#123456", amount: "1250.00" }]);
+  assert.deepEqual(payload.months, [{ monthStart: "2026-12-01", income: "8000.00", expenses: "2500.00" }]);
+  assert.equal(pool.queries.length, 2);
+  for (const query of pool.queries) {
+    assert.deepEqual(query.params, [USER_A]);
+    assert.match(query.sql, /transactions\.user_id = \$1/);
+  }
+});
+
+test("category analytics endpoint requires authentication", async (t) => {
+  const api = await startOverviewApi(t, createOverviewPool());
+  const response = await fetch(api.url + "/category-spending");
+  assert.equal(response.status, 401);
+});
