@@ -1,5 +1,5 @@
-const AMOUNT_PATTERN = /^(?:0|[1-9]\\d{0,9})(?:\\.\\d{1,2})?$/;
-const DATE_PATTERN = /^\\d{4}-\\d{2}-\\d{2}$/;
+const AMOUNT_PATTERN = /^(?:0|[1-9]\d{0,9})(?:\.\d{1,2})?$/;
+const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 
 function validDate(value) {
   if (typeof value !== "string" || !DATE_PATTERN.test(value)) return false;
