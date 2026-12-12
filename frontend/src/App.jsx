@@ -35,7 +35,9 @@ function App() {
   const [transactionFormRequest, setTransactionFormRequest] = useState(0);
   const [weeklySpending, setWeeklySpending] = useState([]);
   const [weeklySpendingError, setWeeklySpendingError] = useState("");
-  const [transactionRefreshVersion, setTransactionRefreshVersion] = useState(0);\n  const [analytics, setAnalytics] = useState({ categories: [], months: [] });\n  const [analyticsError, setAnalyticsError] = useState("");
+  const [transactionRefreshVersion, setTransactionRefreshVersion] = useState(0);
+  const [analytics, setAnalytics] = useState({ categories: [], months: [] });
+  const [analyticsError, setAnalyticsError] = useState("");
 
   useEffect(() => {
     if (!getStoredAccessToken()) {
@@ -113,7 +115,9 @@ function App() {
   function handleLogout() {
     clearAccessToken();
     setUser(null);
-    setOverview(null);\n    setAnalytics({ categories: [], months: [] });\n    setAnalyticsError("");
+    setOverview(null);
+    setAnalytics({ categories: [], months: [] });
+    setAnalyticsError("");
     setOverviewError("");
     setAuthStatus("signed-out");
   }
