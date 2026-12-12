@@ -127,3 +127,23 @@ export function getOverview() {
 export function getWeeklySpending() {
   return request("/overview/weekly-spending");
 }
+
+export function getSavingsGoals() {
+  return request("/savings-goals");
+}
+
+export function createSavingsGoal(details) {
+  return request("/savings-goals", { method: "POST", body: JSON.stringify(details) });
+}
+
+export function updateSavingsGoal(id, details) {
+  return request("/savings-goals/" + encodeURIComponent(id), { method: "PUT", body: JSON.stringify(details) });
+}
+
+export function deleteSavingsGoal(id) {
+  return request("/savings-goals/" + encodeURIComponent(id), { method: "DELETE" });
+}
+
+export function getCategorySpending() {
+  return request("/overview/category-spending");
+}
