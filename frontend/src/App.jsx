@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import AuthScreen from "./AuthScreen.jsx";
 import TransactionManager from "./TransactionManager.jsx";
 import BudgetManager from "./BudgetManager.jsx";
+import SavingsGoals from "./SavingsGoals.jsx";
 import { formatWeekLabel, getWeeklyBarHeight, summarizeWeeklySpending } from "./lib/weeklySpending.js";
 import {
   clearAccessToken,
@@ -10,6 +11,7 @@ import {
   storeAccessToken,
   getOverview,
   getWeeklySpending,
+  getCategorySpending,
 } from "./lib/api.js";
 
 const currency = new Intl.NumberFormat("en-IN", {
@@ -33,7 +35,7 @@ function App() {
   const [transactionFormRequest, setTransactionFormRequest] = useState(0);
   const [weeklySpending, setWeeklySpending] = useState([]);
   const [weeklySpendingError, setWeeklySpendingError] = useState("");
-  const [transactionRefreshVersion, setTransactionRefreshVersion] = useState(0);
+  const [transactionRefreshVersion, setTransactionRefreshVersion] = useState(0);\n  const [analytics, setAnalytics] = useState({ categories: [], months: [] });\n  const [analyticsError, setAnalyticsError] = useState("");
 
   useEffect(() => {
     if (!getStoredAccessToken()) {
@@ -88,6 +90,20 @@ function App() {
     };
   }, [authStatus, transactionRefreshVersion]);
 
+
+  useEffect(() => {
+    if (authStatus !== "signed-in") return undefined;
+    let cancelled = false;
+    getCategorySpending()
+      .then((result) => {
+        if (!cancelled) setAnalytics({ categories: result.categories || [], months: result.months || [] });
+      })
+      .catch((error) => {
+        if (!cancelled) setAnalyticsError(error.message || "Could not load reports.");
+      });
+    return () => { cancelled = true; };
+  }, [authStatus, transactionRefreshVersion]);
+
   function handleAuthenticated(result) {
     storeAccessToken(result.accessToken);
     setUser(result.user);
@@ -97,7 +113,7 @@ function App() {
   function handleLogout() {
     clearAccessToken();
     setUser(null);
-    setOverview(null);
+    setOverview(null);\n    setAnalytics({ categories: [], months: [] });\n    setAnalyticsError("");
     setOverviewError("");
     setAuthStatus("signed-out");
   }
@@ -224,6 +240,41 @@ function App() {
           <BudgetManager />
         </section>
 
+
+        <section className="panel analytics-panel">
+          <div className="panel-heading"><div><h3>Reports &amp; analytics</h3><p>Monthly cash flow and expense categories from your saved transactions</p></div></div>
+          {analyticsError && <p className="transaction-error" role="alert">{analyticsError}</p>}
+          <div className="analytics-months">
+            {analytics.months.map((month) => {
+              const label = new Date(month.monthStart + "T00:00:00").toLocaleDateString("en-IN", { month: "short", year: "2-digit" });
+              const income = Number(month.income) || 0;
+              const expenses = Number(month.expenses) || 0;
+              const maximum = Math.max(income, expenses, 1);
+              return (
+                <div className="analytics-month" key={month.monthStart}>
+                  <div className="analytics-month-bars" aria-label={label + " income and expenses"}>
+                    <span className="income-bar" title={"Income " + currency.format(income)} style={{ height: (income / maximum * 100) + "%" }} />
+                    <span className="expense-bar" title={"Expenses " + currency.format(expenses)} style={{ height: (expenses / maximum * 100) + "%" }} />
+                  </div>
+                  <strong>{label}</strong>
+                  <small>In {currency.format(income)}</small>
+                  <small>Out {currency.format(expenses)}</small>
+                </div>
+              );
+            })}
+          </div>
+          <div className="analytics-legend"><span><i className="income-dot" /> Income</span><span><i className="expense-dot" /> Expenses</span></div>
+          <div className="category-report">
+            <h4>This month's expense breakdown</h4>
+            {analytics.categories.length ? analytics.categories.map((item) => (
+              <div className="category-report-row" key={item.categoryName}>
+                <span><i style={{ background: item.color }} />{item.categoryName}</span>
+                <strong>{currency.format(Number(item.amount) || 0)}</strong>
+              </div>
+            )) : <p className="transaction-state">No expense categories recorded this month yet.</p>}
+          </div>
+        </section>
+        <SavingsGoals />
         <TransactionManager addFormRequest={transactionFormRequest} onTransactionsChanged={() => setTransactionRefreshVersion((value) => value + 1)} />
         <p className="demo-note">{overviewError ? overviewError + " Use the transactions section to review your saved records." : "Balance, monthly totals and weekly spending are calculated from your saved transactions."}</p>
       </main>
