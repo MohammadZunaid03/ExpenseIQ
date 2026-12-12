@@ -76,3 +76,35 @@
   .budget-item-heading { align-items: flex-start; flex-direction: column; }
   .budget-item-actions { align-self: flex-end; }
 }
+
+.savings-goals-panel, .analytics-panel { margin-top: 18px; }
+.savings-goal-list { display: grid; gap: 16px; margin-top: 18px; }
+.savings-goal-item { padding: 14px 0; border-bottom: 1px solid #edf0f3; }
+.savings-goal-item:last-child { border-bottom: 0; }
+.savings-goal-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.savings-goal-heading > div:first-child { display: grid; gap: 4px; min-width: 0; }
+.savings-goal-heading strong { color: #263244; font-size: 12px; }
+.savings-goal-heading span { color: #8b96a5; font-size: 9px; }
+.analytics-months { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; margin-top: 20px; }
+.analytics-month { display: flex; flex-direction: column; align-items: center; gap: 5px; min-width: 0; color: #8792a2; font-size: 9px; }
+.analytics-month > strong { color: #354052; font-size: 10px; }
+.analytics-month small { font-size: 8px; white-space: nowrap; }
+.analytics-month-bars { width: 100%; height: 110px; display: flex; align-items: flex-end; justify-content: center; gap: 5px; padding: 8px 0; border-bottom: 1px solid #e9edf1; }
+.analytics-month-bars span { width: 13px; min-height: 2px; border-radius: 4px 4px 0 0; }
+.income-bar, .income-dot { background: #15966a; }
+.expense-bar, .expense-dot { background: #e58a42; }
+.analytics-legend { display: flex; justify-content: center; gap: 18px; margin: 13px 0 22px; color: #778395; font-size: 9px; }
+.analytics-legend span, .category-report-row > span { display: flex; align-items: center; gap: 7px; }
+.analytics-legend i, .category-report-row i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; }
+.category-report { border-top: 1px solid #edf0f3; padding-top: 16px; }
+.category-report h4 { margin: 0 0 10px; color: #354052; font: 700 12px Manrope, sans-serif; }
+.category-report-row { display: flex; justify-content: space-between; gap: 12px; padding: 9px 0; border-bottom: 1px solid #f0f2f5; color: #687587; font-size: 10px; }
+.category-report-row strong { color: #263244; font-size: 10px; }
+@media (max-width: 760px) {
+  .analytics-months { grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 18px; }
+}
+@media (max-width: 420px) {
+  .savings-goal-heading { align-items: flex-start; flex-direction: column; }
+  .savings-goal-heading .budget-item-actions { align-self: flex-end; }
+  .analytics-months { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
