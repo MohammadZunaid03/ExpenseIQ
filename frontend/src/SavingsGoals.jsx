@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { createSavingsGoal, deleteSavingsGoal, getSavingsGoals, updateSavingsGoal } from "./lib/api.js";
+import { validateSavingsGoalForm } from "./lib/savingsGoalValidation.js";
 
 const currency = new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 });
 const blankForm = () => ({ name: "", targetAmount: "", currentAmount: "0", targetDate: "" });
@@ -65,10 +66,8 @@ export default function SavingsGoals() {
     event.preventDefault();
     setError("");
     setNotice("");
-    if (!form.name.trim()) return setError("Enter a name for this savings goal.");
-    if (!Number.isFinite(Number(form.targetAmount)) || Number(form.targetAmount) <= 0) return setError("Enter a target amount greater than zero.");
-    if (!Number.isFinite(Number(form.currentAmount)) || Number(form.currentAmount) < 0) return setError("Enter a valid current savings amount.");
-    if (Number(form.currentAmount) > Number(form.targetAmount)) return setError("Current savings cannot exceed the target.");
+    const validationError = validateSavingsGoalForm(form);
+    if (validationError) return setError(validationError);
     setSaving(true);
     try {
       const details = { name: form.name.trim(), targetAmount: form.targetAmount, currentAmount: form.currentAmount, targetDate: form.targetDate || null };
