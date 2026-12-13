@@ -7,6 +7,7 @@ import {
   updateTransaction,
 } from "./lib/api.js";
 import { validateTransactionForm } from "./lib/transactionValidation.js";
+import { toLocalDateInputValue } from "./lib/dateOnly.js";
 
 const currency = new Intl.NumberFormat("en-IN", {
   style: "currency",
@@ -19,7 +20,7 @@ function emptyForm() {
     type: "expense",
     amount: "",
     title: "",
-    transactionDate: new Date().toISOString().slice(0, 10),
+    transactionDate: toLocalDateInputValue(),
     paymentMethod: "",
     description: "",
     categoryId: "",
