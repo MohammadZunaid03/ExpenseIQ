@@ -127,7 +127,10 @@ export function createOverviewRouter({ getPool = getDatabasePool } = {}) {
           COALESCE(categories.color, '#64748b') AS color,
           COALESCE(SUM(transactions.amount), 0)::numeric(12,2) AS amount
         FROM transactions
-        LEFT JOIN categories ON categories.id = transactions.category_id
+        LEFT JOIN categories
+          ON categories.id = transactions.category_id
+          AND (categories.user_id = transactions.user_id OR categories.user_id IS NULL)
+          AND categories.type = 'expense'
         WHERE transactions.user_id = $1
           AND transactions.type = 'expense'
           AND transactions.transaction_date >= date_trunc('month', CURRENT_DATE)::date
