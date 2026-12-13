@@ -142,6 +142,9 @@ test("category analytics returns user-scoped monthly categories and six-month ca
     assert.deepEqual(query.params, [USER_A]);
     assert.match(query.sql, /transactions\.user_id = \$1/);
   }
+  const categoryQuery = pool.queries.find((query) => query.sql.includes("AS \"categoryName\""));
+  assert.match(categoryQuery.sql, /categories\.user_id = transactions\.user_id/);
+  assert.match(categoryQuery.sql, /categories\.type = 'expense'/);
 });
 
 test("category analytics endpoint requires authentication", async (t) => {
