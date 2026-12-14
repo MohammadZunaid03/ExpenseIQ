@@ -144,6 +144,17 @@ export function deleteSavingsGoal(id) {
   return request("/savings-goals/" + encodeURIComponent(id), { method: "DELETE" });
 }
 
+export function getSavingsContributions(goalId) {
+  return request("/savings-goals/" + encodeURIComponent(goalId) + "/contributions");
+}
+
+export function createSavingsContribution(goalId, details) {
+  return request("/savings-goals/" + encodeURIComponent(goalId) + "/contributions", {
+    method: "POST",
+    body: JSON.stringify(details),
+  });
+}
+
 export function getCategorySpending() {
   return request("/overview/category-spending");
 }
