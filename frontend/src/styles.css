@@ -108,3 +108,27 @@
   .savings-goal-heading .budget-item-actions { align-self: flex-end; }
   .analytics-months { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+.savings-contribution-actions { display: flex; align-items: center; gap: 12px; margin-top: 13px; }
+.savings-contribution-actions .text-button { font-size: 10px; }
+.savings-contribution-form { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; align-items: end; gap: 10px; margin-top: 13px; padding: 13px; border: 1px solid #e5ebf0; border-radius: 9px; background: #fbfcfd; }
+.savings-contribution-form label { display: grid; gap: 6px; min-width: 0; }
+.savings-contribution-form label > span { color: #455164; font-size: 10px; font-weight: 700; }
+.savings-contribution-form input { width: 100%; min-height: 38px; border: 1px solid #e1e7ee; border-radius: 8px; background: #fff; color: #182230; padding: 8px 10px; font: inherit; font-size: 11px; }
+.savings-contribution-form input:focus { border-color: #15966a; outline: none; box-shadow: 0 0 0 3px #15966a18; }
+.savings-contribution-form .primary-button { min-height: 38px; white-space: nowrap; }
+.savings-contribution-history { margin-top: 14px; padding: 13px; border-radius: 9px; background: #f8fafb; }
+.savings-contribution-history > strong { display: block; margin-bottom: 7px; color: #354052; font-size: 11px; }
+.savings-contribution-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 9px 0; border-top: 1px solid #e9edf1; color: #536174; font-size: 10px; }
+.savings-contribution-row > span { display: grid; gap: 4px; }
+.savings-contribution-row small { color: #98a2b0; font-size: 9px; }
+.savings-contribution-row > strong { color: #13835d; white-space: nowrap; }
+.savings-goals-panel .transaction-form input:disabled { background: #f1f4f6; color: #778395; cursor: not-allowed; }
+@media (max-width: 760px) {
+  .savings-contribution-form { grid-template-columns: 1fr 1fr; }
+  .savings-contribution-form .primary-button { grid-column: 1 / -1; }
+}
+@media (max-width: 420px) {
+  .savings-contribution-form { grid-template-columns: 1fr; }
+  .savings-contribution-form .primary-button { grid-column: auto; }
+}
