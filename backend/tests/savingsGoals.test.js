@@ -16,6 +16,26 @@ function createPool(ownerId = USER_A) {
     async query(sql, params = []) {
       queries.push({ sql, params });
       if (sql.startsWith("SELECT id, name")) return { rows: [{ id: GOAL_ID, name: "Emergency fund", targetAmount: "50000.00", currentAmount: "12500.00", targetDate: "2027-06-30" }], rowCount: 1 };
+      if (sql.includes("FROM savings_goal_contributions AS contributions")) {
+        return { rows: ownerId === params[1] ? [{
+          id: "44444444-4444-4444-8444-444444444444",
+          amount: "1250.00",
+          note: "Monthly deposit",
+          contributedAt: "2026-12-14T08:00:00.000Z",
+        }] : [], rowCount: ownerId === params[1] ? 1 : 0 };
+      }
+      if (sql.includes("WITH owned_goal AS MATERIALIZED")) {
+        const owned = ownerId === params[1];
+        const withinTarget = Number(params[2]) <= 37500;
+        return { rows: [{
+          goalExists: owned,
+          id: owned && withinTarget ? "44444444-4444-4444-8444-444444444444" : null,
+          amount: owned && withinTarget ? params[2] : null,
+          note: params[3],
+          contributedAt: owned && withinTarget ? "2026-12-14T08:00:00.000Z" : null,
+          goalUpdated: owned && withinTarget,
+        }], rowCount: 1 };
+      }
       if (sql.startsWith("INSERT INTO savings_goals")) return { rows: [{ id: GOAL_ID }], rowCount: 1 };
       if (sql.startsWith("UPDATE savings_goals")) {
         const owned = params[4] === GOAL_ID && params[5] === ownerId;
@@ -84,4 +104,59 @@ test("PUT and DELETE work for a goal owned by the signed-in user", async (t) => 
   const headers = { "Content-Type": "application/json", Authorization: "Bearer " + api.token };
   assert.equal((await fetch(api.url + "/" + GOAL_ID, { method: "PUT", headers, body: JSON.stringify(DETAILS) })).status, 200);
   assert.equal((await fetch(api.url + "/" + GOAL_ID, { method: "DELETE", headers: { Authorization: "Bearer " + api.token } })).status, 200);
+});
+
+test("GET contribution history is scoped to the goal owner", async (t) => {
+  const pool = createPool(), api = await startApi(t, pool);
+  const response = await fetch(api.url + "/" + GOAL_ID + "/contributions", {
+    headers: { Authorization: "Bearer " + api.token },
+  });
+  const payload = await response.json();
+  assert.equal(response.status, 200);
+  assert.equal(payload.contributions[0].amount, "1250.00");
+  assert.equal(payload.contributions[0].note, "Monthly deposit");
+  assert.deepEqual(pool.queries[0].params, [GOAL_ID, USER_A]);
+  assert.match(pool.queries[0].sql, /contributions\.user_id = \$2/);
+});
+
+test("POST contribution records a deposit and updates only the owned goal", async (t) => {
+  const pool = createPool(), api = await startApi(t, pool);
+  const response = await fetch(api.url + "/" + GOAL_ID + "/contributions", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Authorization: "Bearer " + api.token },
+    body: JSON.stringify({ amount: "1000.50", note: "Monthly deposit" }),
+  });
+  const payload = await response.json();
+  assert.equal(response.status, 201);
+  assert.equal(payload.contribution.amount, "1000.50");
+  assert.equal(payload.contribution.note, "Monthly deposit");
+  const query = pool.queries[0];
+  assert.deepEqual(query.params, [GOAL_ID, USER_A, "1000.50", "Monthly deposit"]);
+  assert.match(query.sql, /FOR UPDATE/);
+  assert.match(query.sql, /current_amount \+ \$3 <= target_amount/);
+});
+
+test("POST rejects contributions above the remaining target and inaccessible goals", async (t) => {
+  const pool = createPool(), api = await startApi(t, pool);
+  const headers = { "Content-Type": "application/json", Authorization: "Bearer " + api.token };
+  const tooLarge = await fetch(api.url + "/" + GOAL_ID + "/contributions", {
+    method: "POST", headers, body: JSON.stringify({ amount: "40000" }),
+  });
+  assert.equal(tooLarge.status, 400);
+
+  const otherOwnerApi = await startApi(t, createPool(USER_B));
+  const missing = await fetch(otherOwnerApi.url + "/" + GOAL_ID + "/contributions", {
+    method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + otherOwnerApi.token },
+    body: JSON.stringify({ amount: "100" }),
+  });
+  assert.equal(missing.status, 404);
+});
+
+test("contribution endpoints reject unauthenticated requests and invalid goal IDs", async (t) => {
+  const api = await startApi(t, createPool());
+  assert.equal((await fetch(api.url + "/" + GOAL_ID + "/contributions")).status, 401);
+  const invalid = await fetch(api.url + "/not-a-uuid/contributions", {
+    headers: { Authorization: "Bearer " + api.token },
+  });
+  assert.equal(invalid.status, 400);
 });
