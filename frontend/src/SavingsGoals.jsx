@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { createSavingsGoal, deleteSavingsGoal, getSavingsGoals, updateSavingsGoal } from "./lib/api.js";
+import { createSavingsContribution, createSavingsGoal, deleteSavingsGoal, getSavingsContributions, getSavingsGoals, updateSavingsGoal } from "./lib/api.js";
 import { validateSavingsGoalForm } from "./lib/savingsGoalValidation.js";
 
 const currency = new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 });
@@ -20,6 +20,13 @@ export default function SavingsGoals() {
   const [deletingId, setDeletingId] = useState(null);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const [contributionGoalId, setContributionGoalId] = useState(null);
+  const [contributionForm, setContributionForm] = useState({ amount: "", note: "" });
+  const [contributionsByGoal, setContributionsByGoal] = useState({});
+  const [historyGoalId, setHistoryGoalId] = useState(null);
+  const [contributionLoading, setContributionLoading] = useState(false);
+  const [contributionSaving, setContributionSaving] = useState(false);
+  const [contributionError, setContributionError] = useState("");
 
   async function loadGoals() {
     setLoading(true);
@@ -88,6 +95,46 @@ export default function SavingsGoals() {
     }
   }
 
+  async function loadContributionHistory(goalId) {
+    setContributionLoading(true);
+    setContributionError("");
+    try {
+      const result = await getSavingsContributions(goalId);
+      setContributionsByGoal((current) => ({ ...current, [goalId]: result.contributions || [] }));
+      setHistoryGoalId(goalId);
+    } catch (historyError) {
+      setContributionError(historyError.message || "Could not load contribution history.");
+    } finally {
+      setContributionLoading(false);
+    }
+  }
+
+  async function submitContribution(event, goalId) {
+    event.preventDefault();
+    setContributionError("");
+    const amount = contributionForm.amount.trim();
+    if (!/^(?:0|[1-9]\\d{0,9})(?:\\.\\d{1,2})?$/.test(amount) || Number(amount) <= 0) {
+      setContributionError("Enter a positive amount with up to two decimal places.");
+      return;
+    }
+    if (contributionForm.note.length > 240) {
+      setContributionError("Note must be 240 characters or fewer.");
+      return;
+    }
+    setContributionSaving(true);
+    try {
+      await createSavingsContribution(goalId, { amount, note: contributionForm.note.trim() || null });
+      setContributionForm({ amount: "", note: "" });
+      setContributionGoalId(null);
+      await Promise.all([loadGoals(), loadContributionHistory(goalId)]);
+      setNotice("Contribution added successfully.");
+    } catch (saveError) {
+      setContributionError(saveError.message || "Could not add this contribution.");
+    } finally {
+      setContributionSaving(false);
+    }
+  }
+
   async function remove(goal) {
     if (!window.confirm("Delete the savings goal '" + goal.name + "'?")) return;
     setDeletingId(goal.id);
@@ -118,7 +165,7 @@ export default function SavingsGoals() {
           <div className="transaction-form-grid">
             <label className="transaction-field-wide"><span>Goal name *</span><input name="name" value={form.name} onChange={change} maxLength="120" placeholder="e.g. Emergency fund" required /></label>
             <label><span>Target amount (₹) *</span><input name="targetAmount" type="number" min="0.01" step="0.01" value={form.targetAmount} onChange={change} required /></label>
-            <label><span>Already saved (₹)</span><input name="currentAmount" type="number" min="0" step="0.01" value={form.currentAmount} onChange={change} required /></label>
+            <label><span>{editingId ? "Current saved total (₹)" : "Already saved (₹)"}</span><input name="currentAmount" type="number" min="0" step="0.01" value={form.currentAmount} onChange={change} disabled={Boolean(editingId)} required />{editingId && <small>Add a contribution below to increase this total.</small>}</label>
             <label><span>Target date</span><input name="targetDate" type="date" value={form.targetDate} onChange={change} /></label>
           </div>
           <div className="transaction-form-actions">
@@ -142,6 +189,31 @@ export default function SavingsGoals() {
                 <div className="budget-item-numbers"><strong>{currency.format(saved)} <span>saved</span></strong><span>of {currency.format(target)}</span></div>
                 <div className="budget-progress" role="progressbar" aria-label={goal.name + " savings progress"} aria-valuemin="0" aria-valuemax="100" aria-valuenow={percent}><span style={{ width: percent + "%" }} /></div>
                 <div className="budget-item-footer"><span>{percent}% complete</span><strong>{remaining === 0 ? "Goal reached" : currency.format(remaining) + " remaining"}</strong></div>
+                <div className="savings-contribution-actions">
+                  <button className="secondary-button" type="button" onClick={() => { setContributionGoalId(contributionGoalId === goal.id ? null : goal.id); setContributionError(""); setContributionForm({ amount: "", note: "" }); }}>＋ Add contribution</button>
+                  <button className="text-button" type="button" onClick={() => historyGoalId === goal.id ? setHistoryGoalId(null) : loadContributionHistory(goal.id)}> {historyGoalId === goal.id ? "Hide history" : "View history"}</button>
+                </div>
+                {contributionGoalId === goal.id && (
+                  <form className="savings-contribution-form" onSubmit={(event) => submitContribution(event, goal.id)}>
+                    <label><span>Deposit amount (₹)</span><input type="number" name="amount" min="0.01" step="0.01" max={remaining.toFixed(2)} value={contributionForm.amount} onChange={(event) => setContributionForm((current) => ({ ...current, amount: event.target.value }))} required /></label>
+                    <label><span>Note (optional)</span><input type="text" name="note" maxLength="240" value={contributionForm.note} onChange={(event) => setContributionForm((current) => ({ ...current, note: event.target.value }))} placeholder="e.g. Monthly savings" /></label>
+                    <button className="primary-button" type="submit" disabled={contributionSaving || remaining <= 0}>{contributionSaving ? "Adding…" : "Save contribution"}</button>
+                  </form>
+                )}
+                {contributionError && (contributionGoalId === goal.id || historyGoalId === goal.id) && <p className="transaction-error" role="alert">{contributionError}</p>}
+                {historyGoalId === goal.id && (
+                  <div className="savings-contribution-history">
+                    <strong>Contribution history</strong>
+                    {contributionLoading ? <p className="transaction-state">Loading history…</p> : (contributionsByGoal[goal.id] || []).length ? (
+                      (contributionsByGoal[goal.id] || []).map((item) => (
+                        <div className="savings-contribution-row" key={item.id}>
+                          <span>{item.note || "Savings deposit"}<small>{new Date(item.contributedAt).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}</small></span>
+                          <strong>+{currency.format(Number(item.amount) || 0)}</strong>
+                        </div>
+                      ))
+                    ) : <p className="transaction-state">No deposits recorded yet.</p>}
+                  </div>
+                )}
               </article>
             );
           })}
