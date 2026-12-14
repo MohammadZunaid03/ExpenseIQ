@@ -113,7 +113,7 @@ export default function SavingsGoals() {
     event.preventDefault();
     setContributionError("");
     const amount = contributionForm.amount.trim();
-    if (!/^(?:0|[1-9]\\d{0,9})(?:\\.\\d{1,2})?$/.test(amount) || Number(amount) <= 0) {
+    if (!/^(?:0|[1-9]\d{0,9})(?:\.\d{1,2})?$/.test(amount) || Number(amount) <= 0) {
       setContributionError("Enter a positive amount with up to two decimal places.");
       return;
     }
