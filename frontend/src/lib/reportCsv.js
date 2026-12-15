@@ -36,6 +36,7 @@ export function buildReportCsv({ categories = [], months = [], transactions = []
       "",
       "",
       "",
+      "",
     ]);
   }
 
