@@ -2,35 +2,51 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { buildReportCsv } from "../src/lib/reportCsv.js";
 
-test("builds monthly cash-flow and category rows with two-decimal amounts", () => {
+test("builds monthly cash-flow, category and transaction rows with two-decimal amounts", () => {
   const csv = buildReportCsv({
     months: [{ monthStart: "2026-12-01", income: "12500", expenses: "4200.5" }],
     categories: [{ categoryName: "Food", amount: "850.25" }],
+    transactions: [{
+      transactionDate: "2026-12-10",
+      amount: "250.5",
+      type: "expense",
+      title: "Lunch",
+      categoryId: "cat-1",
+      paymentMethod: "UPI",
+      description: "Team lunch",
+    }],
   });
 
   assert.equal(csv, [
-    '"Report section","Period / category","Income (INR)","Expenses (INR)","Amount (INR)"',
-    '"Monthly cash flow","2026-12-01","12500.00","4200.50",""',
-    '"Expense category","Food","","","850.25"',
+    '"Report section","Period / category / date","Income (INR)","Expenses (INR)","Amount (INR)","Transaction type","Title","Category ID","Payment method","Description"',
+    '"Monthly cash flow","2026-12-01","12500.00","4200.50","","","","","",""',
+    '"Expense category","Food","","","850.25","","","","",""',
+    '"Transaction","2026-12-10","","","250.50","expense","Lunch","cat-1","UPI","Team lunch"',
     "",
   ].join("\r\n"));
 });
 
-test("quotes commas, quotes and line breaks in category names", () => {
+test("quotes commas, quotes and line breaks in exported text fields", () => {
   const csv = buildReportCsv({
-    categories: [{ categoryName: 'Food, "eating out"\nweekly', amount: 10 }],
+    transactions: [{
+      transactionDate: "2026-12-10",
+      title: 'Food, "eating out"\nweekly',
+      description: "Paid, then reimbursed",
+      amount: 10,
+    }],
   });
 
   assert.ok(csv.includes('"Food, ""eating out""\nweekly"'));
+  assert.ok(csv.includes('"Paid, then reimbursed"'));
 });
 
-test("prefixes spreadsheet formula-like category names", () => {
+test("prefixes spreadsheet formula-like category and transaction text", () => {
   const csv = buildReportCsv({
-    categories: [
-      { categoryName: '=HYPERLINK("https://example.com")', amount: 1 },
-      { categoryName: "  +SUM(A1:A2)", amount: 2 },
-      { categoryName: "@account", amount: 3 },
-      { categoryName: "-cmd", amount: 4 },
+    categories: [{ categoryName: '=HYPERLINK("https://example.com")', amount: 1 }],
+    transactions: [
+      { title: "  +SUM(A1:A2)", amount: 2 },
+      { title: "@account", amount: 3 },
+      { description: "-cmd", amount: 4 },
     ],
   });
 
