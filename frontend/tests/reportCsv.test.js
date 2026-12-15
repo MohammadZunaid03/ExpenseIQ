@@ -27,7 +27,7 @@ test("quotes commas, quotes and line breaks in category names", () => {
 test("prefixes spreadsheet formula-like category names", () => {
   const csv = buildReportCsv({
     categories: [
-      { categoryName: "=HYPERLINK(\\"https://example.com\\")", amount: 1 },
+      { categoryName: '=HYPERLINK("https://example.com")', amount: 1 },
       { categoryName: "  +SUM(A1:A2)", amount: 2 },
       { categoryName: "@account", amount: 3 },
       { categoryName: "-cmd", amount: 4 },
