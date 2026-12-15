@@ -2,7 +2,7 @@
 
 **Smart Expense & Budget Manager** — a full-stack personal finance application focused on helping people track income, understand spending, manage budgets, and build healthier financial habits.
 
-> Current status: Users can register and sign in, manage their own income and expense transactions, create and manage categories, and create, edit, delete and track live budgets. The overview balance and monthly income/expense cards are calculated from the signed-in user's saved transactions. The spending chart remains illustrative sample data.
+> Current status: ExpenseIQ includes account authentication, user-scoped income and expense tracking, category and budget management, a live financial overview, weekly spending, six-month cash-flow and category analytics, and savings goals with contribution history. Reports can be exported as CSV. Automated frontend and backend checks run through GitHub Actions.
 
 ## Technology stack
 
@@ -25,6 +25,7 @@ ExpenseIQ/
 │   ├── src/
 │   │   ├── lib/
 │   │   │   ├── api.js
+│   │   │   ├── reportCsv.js
 │   │   │   └── transactionValidation.js
 │   │   ├── AuthScreen.jsx
 │   │   ├── TransactionManager.jsx
@@ -37,6 +38,7 @@ ExpenseIQ/
 │   └── package.json
 ├── backend/
 │   ├── db/migrations/001_initial_schema.sql
+│   ├── db/migrations/002_savings_goal_contributions.sql
 │   ├── src/
 │   │   ├── config/database.js
 │   │   ├── db/migrate.js
@@ -112,6 +114,8 @@ The initial migration creates:
 - savings_goals — target and current savings amounts
 - schema_migrations — applied migration history
 
+Migration 002 adds savings_goal_contributions, which records individual deposits with an amount, optional note, owner and timestamp. Contributions update the associated goal total.
+
 The transactions table stores a positive NUMERIC(12, 2) amount, an income/expense type, an optional category, title, optional description and payment method, transaction date, and timestamps. Each record belongs to one user through user_id.
 
 The migration runner uses a database transaction and records each applied version, so rerunning the command does not apply the same migration twice.
@@ -145,6 +149,14 @@ The overview endpoint requires a bearer token and scopes its aggregate query to 
 | GET | /api/overview/weekly-spending | Return expense totals for the current week and previous three weeks |
 
 The weekly spending endpoint requires a bearer token. It returns four calendar-week buckets, including zero-value weeks, and aggregates only expense transactions belonging to the authenticated user. Weeks begin on Monday according to PostgreSQL's week truncation rules.
+
+## Reports and category analytics API
+
+| Method | Endpoint | Purpose |
+| --- | --- | --- |
+| GET | /api/overview/category-spending | Return current-month expense totals grouped by category and six calendar months of income/expense totals |
+
+The endpoint requires authentication and scopes all transaction aggregates to the signed-in user. The dashboard displays the monthly cash-flow comparison and current-month category breakdown. The Reports panel can export the displayed report data to a UTF-8 CSV file; text cells are quoted and formula-like values are neutralised for spreadsheet safety.
 
 Example response:
 
@@ -233,7 +245,7 @@ The signed-in dashboard includes a transaction form and live transaction list co
 - Filter by all transactions, income, or expenses
 - See loading, API error, retry, and empty states
 
-The dashboard also includes live budget management. Users can create, edit and delete budgets, choose an expense category or track all expenses, and see spending, remaining balance and percentage used. The overview cards now use the authenticated overview API and reflect the account's saved transaction history. The spending chart remains illustrative sample data until weekly analytics are implemented.
+The dashboard also includes live budget management, weekly spending, monthly cash-flow analytics and a category-wise expense breakdown. Savings goals support deposits and a dated contribution history. The Reports panel exports the displayed monthly and category analytics as a CSV file. The overview cards and charts are calculated from the signed-in user's saved transactions.
 
 ## Run tests and build
 
@@ -285,9 +297,9 @@ Never commit real credentials or .env files.
 3. User authentication and protected routes
 4. Income and expense transaction management — implemented
 5. Category management and live budget tracking — implemented
-6. Analytics, reports, and savings goals
-7. Receipt scanning and optional AI-powered insights
-8. Integration testing and deployment
+6. Reports and analytics with CSV export — implemented
+7. Savings goals and contribution history — implemented
+8. Final integration testing, production configuration and deployment
 
 ## Disclaimer
 
