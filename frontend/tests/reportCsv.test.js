@@ -11,6 +11,7 @@ test("builds monthly cash-flow, category and transaction rows with two-decimal a
       amount: "250.5",
       type: "expense",
       title: "Lunch",
+      categoryName: "Dining",
       categoryId: "cat-1",
       paymentMethod: "UPI",
       description: "Team lunch",
@@ -18,10 +19,10 @@ test("builds monthly cash-flow, category and transaction rows with two-decimal a
   });
 
   assert.equal(csv, [
-    '"Report section","Period / category / date","Income (INR)","Expenses (INR)","Amount (INR)","Transaction type","Title","Category ID","Payment method","Description"',
+    '"Report section","Period / category / date","Income (INR)","Expenses (INR)","Amount (INR)","Transaction type","Title","Category","Category ID","Payment method","Description"',
     '"Monthly cash flow","2026-12-01","12500.00","4200.50","","","","","",""',
     '"Expense category","Food","","","850.25","","","","",""',
-    '"Transaction","2026-12-10","","","250.50","expense","Lunch","cat-1","UPI","Team lunch"',
+    '"Transaction","2026-12-10","","","250.50","expense","Lunch","Dining","cat-1","UPI","Team lunch"',
     "",
   ].join("\r\n"));
 });
@@ -44,7 +45,7 @@ test("prefixes spreadsheet formula-like category and transaction text", () => {
   const csv = buildReportCsv({
     categories: [{ categoryName: '=HYPERLINK("https://example.com")', amount: 1 }],
     transactions: [
-      { title: "  +SUM(A1:A2)", amount: 2 },
+      { title: "  +SUM(A1:A2)", categoryName: "=formula", amount: 2 },
       { title: "@account", amount: 3 },
       { description: "-cmd", amount: 4 },
     ],
