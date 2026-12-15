@@ -1,6 +1,6 @@
 function csvText(value) {
   const text = String(value ?? "");
-  const safeText = /^[\\t\\r\\n ]*[=+@-]/.test(text) ? "'" + text : text;
+  const safeText = /^[\t\r\n ]*[=+@-]/.test(text) ? "'" + text : text;
   return '"' + safeText.replace(/"/g, '""') + '"';
 }
 
