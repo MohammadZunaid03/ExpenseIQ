@@ -9,13 +9,18 @@ function csvAmount(value) {
   return Number.isFinite(amount) ? amount.toFixed(2) : "0.00";
 }
 
-export function buildReportCsv({ categories = [], months = [] } = {}) {
+export function buildReportCsv({ categories = [], months = [], transactions = [] } = {}) {
   const rows = [[
     "Report section",
-    "Period / category",
+    "Period / category / date",
     "Income (INR)",
     "Expenses (INR)",
     "Amount (INR)",
+    "Transaction type",
+    "Title",
+    "Category ID",
+    "Payment method",
+    "Description",
   ]];
 
   for (const month of months) {
@@ -24,6 +29,11 @@ export function buildReportCsv({ categories = [], months = [] } = {}) {
       month.monthStart || "",
       csvAmount(month.income),
       csvAmount(month.expenses),
+      "",
+      "",
+      "",
+      "",
+      "",
       "",
     ]);
   }
@@ -35,6 +45,26 @@ export function buildReportCsv({ categories = [], months = [] } = {}) {
       "",
       "",
       csvAmount(category.amount),
+      "",
+      "",
+      "",
+      "",
+      "",
+    ]);
+  }
+
+  for (const transaction of transactions) {
+    rows.push([
+      "Transaction",
+      transaction.transactionDate || "",
+      "",
+      "",
+      csvAmount(transaction.amount),
+      transaction.type || "",
+      transaction.title || "",
+      transaction.categoryId || "",
+      transaction.paymentMethod || "",
+      transaction.description || "",
     ]);
   }
 
