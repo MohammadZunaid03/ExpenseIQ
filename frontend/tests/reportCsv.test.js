@@ -20,7 +20,7 @@ test("builds monthly cash-flow, category and transaction rows with two-decimal a
 
   assert.equal(csv, [
     '"Report section","Period / category / date","Income (INR)","Expenses (INR)","Amount (INR)","Transaction type","Title","Category","Category ID","Payment method","Description"',
-    '"Monthly cash flow","2026-12-01","12500.00","4200.50","","","","","",""',
+    '"Monthly cash flow","2026-12-01","12500.00","4200.50","","","","","","","",""',
     '"Expense category","Food","","","850.25","","","","",""',
     '"Transaction","2026-12-10","","","250.50","expense","Lunch","Dining","cat-1","UPI","Team lunch"',
     "",
