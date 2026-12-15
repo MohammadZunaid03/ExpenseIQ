@@ -25,6 +25,7 @@ ExpenseIQ/
 │   ├── src/
 │   │   ├── lib/
 │   │   │   ├── api.js
+│   │   │   ├── fetchAllTransactions.js
 │   │   │   ├── reportCsv.js
 │   │   │   └── transactionValidation.js
 │   │   ├── AuthScreen.jsx
@@ -33,6 +34,8 @@ ExpenseIQ/
 │   │   ├── App.jsx
 │   │   ├── main.jsx
 │   │   └── styles.css
+│   ├── tests/fetchAllTransactions.test.js
+│   ├── tests/reportCsv.test.js
 │   ├── tests/transactionValidation.test.js
 │   ├── index.html
 │   └── package.json
@@ -156,7 +159,7 @@ The weekly spending endpoint requires a bearer token. It returns four calendar-w
 | --- | --- | --- |
 | GET | /api/overview/category-spending | Return current-month expense totals grouped by category and six calendar months of income/expense totals |
 
-The endpoint requires authentication and scopes all transaction aggregates to the signed-in user. The dashboard displays the monthly cash-flow comparison and current-month category breakdown. The Reports panel can export the displayed report data to a UTF-8 CSV file; text cells are quoted and formula-like values are neutralised for spreadsheet safety.
+The endpoint requires authentication and scopes all transaction aggregates to the signed-in user. The dashboard displays the monthly cash-flow comparison and current-month category breakdown. The Reports panel exports monthly cash-flow totals, category summaries and the full transaction ledger to a UTF-8 CSV file. The exporter retrieves every transaction page (up to the API pagination limit), shows a preparation state, and reports failures instead of silently producing a partial ledger. Text cells are quoted and formula-like values are neutralised for spreadsheet safety.
 
 Example response:
 
@@ -258,7 +261,7 @@ npm test
 
 The transaction and budget route tests use injected in-memory pools to verify authentication, validation, filtering, calculated budget totals, category checks, and user-scoped create/update/delete behavior. They do not connect to PostgreSQL.
 
-Frontend validation tests and production build:
+Frontend utility and validation tests (including full-pagination retrieval and CSV ledger formatting) and production build:
 
 ~~~bash
 cd frontend
