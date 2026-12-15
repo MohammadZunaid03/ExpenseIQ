@@ -4,6 +4,7 @@ import TransactionManager from "./TransactionManager.jsx";
 import BudgetManager from "./BudgetManager.jsx";
 import SavingsGoals from "./SavingsGoals.jsx";
 import { formatWeekLabel, getWeeklyBarHeight, summarizeWeeklySpending } from "./lib/weeklySpending.js";
+import { buildReportCsv } from "./lib/reportCsv.js";
 import {
   clearAccessToken,
   getCurrentUser,
@@ -96,6 +97,7 @@ function App() {
   useEffect(() => {
     if (authStatus !== "signed-in") return undefined;
     let cancelled = false;
+    setAnalyticsError("");
     getCategorySpending()
       .then((result) => {
         if (!cancelled) setAnalytics({ categories: result.categories || [], months: result.months || [] });
@@ -110,6 +112,19 @@ function App() {
     storeAccessToken(result.accessToken);
     setUser(result.user);
     setAuthStatus("signed-in");
+  }
+
+  function handleExportReports() {
+    const csv = buildReportCsv(analytics);
+    const blob = new Blob(["\\uFEFF", csv], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "expenseiq-report.csv";
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 
   function handleLogout() {
@@ -246,7 +261,7 @@ function App() {
 
 
         <section className="panel analytics-panel">
-          <div className="panel-heading"><div><h3>Reports &amp; analytics</h3><p>Monthly cash flow and expense categories from your saved transactions</p></div></div>
+          <div className="panel-heading"><div><h3>Reports &amp; analytics</h3><p>Monthly cash flow and expense categories from your saved transactions</p></div><button className="secondary-button" type="button" onClick={handleExportReports} disabled={!analytics.months.length && !analytics.categories.length}>Download CSV</button></div>
           {analyticsError && <p className="transaction-error" role="alert">{analyticsError}</p>}
           <div className="analytics-months">
             {analytics.months.map((month) => {
