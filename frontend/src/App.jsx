@@ -5,6 +5,7 @@ import BudgetManager from "./BudgetManager.jsx";
 import SavingsGoals from "./SavingsGoals.jsx";
 import { formatWeekLabel, getWeeklyBarHeight, summarizeWeeklySpending } from "./lib/weeklySpending.js";
 import { buildReportCsv } from "./lib/reportCsv.js";
+import { fetchAllTransactions } from "./lib/fetchAllTransactions.js";
 import {
   clearAccessToken,
   getCurrentUser,
@@ -13,6 +14,7 @@ import {
   getOverview,
   getWeeklySpending,
   getCategorySpending,
+  getTransactions,
 } from "./lib/api.js";
 
 const currency = new Intl.NumberFormat("en-IN", {
@@ -39,6 +41,8 @@ function App() {
   const [transactionRefreshVersion, setTransactionRefreshVersion] = useState(0);
   const [analytics, setAnalytics] = useState({ categories: [], months: [] });
   const [analyticsError, setAnalyticsError] = useState("");
+  const [exportingReports, setExportingReports] = useState(false);
+  const [exportError, setExportError] = useState("");
 
   useEffect(() => {
     if (!getStoredAccessToken()) {
@@ -114,17 +118,26 @@ function App() {
     setAuthStatus("signed-in");
   }
 
-  function handleExportReports() {
-    const csv = buildReportCsv(analytics);
-    const blob = new Blob(["\uFEFF", csv], { type: "text/csv;charset=utf-8;" });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = "expenseiq-report.csv";
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
-    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+  async function handleExportReports() {
+    setExportingReports(true);
+    setExportError("");
+    try {
+      const transactions = await fetchAllTransactions((filters) => getTransactions(filters));
+      const csv = buildReportCsv({ ...analytics, transactions });
+      const blob = new Blob(["\uFEFF", csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "expenseiq-full-report.csv";
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    } catch (error) {
+      setExportError(error.message || "Could not export your financial report.");
+    } finally {
+      setExportingReports(false);
+    }
   }
 
   function handleLogout() {
@@ -261,8 +274,9 @@ function App() {
 
 
         <section className="panel analytics-panel">
-          <div className="panel-heading"><div><h3>Reports &amp; analytics</h3><p>Monthly cash flow and expense categories from your saved transactions</p></div><button className="secondary-button" type="button" onClick={handleExportReports} disabled={!analytics.months.length && !analytics.categories.length}>Download CSV</button></div>
+          <div className="panel-heading"><div><h3>Reports &amp; analytics</h3><p>Monthly cash flow and expense categories from your saved transactions</p></div><button className="secondary-button" type="button" onClick={handleExportReports} disabled={exportingReports}>{exportingReports ? "Preparing report…" : "Download full CSV"}</button></div>
           {analyticsError && <p className="transaction-error" role="alert">{analyticsError}</p>}
+          {exportError && <p className="transaction-error" role="alert">{exportError}</p>}
           <div className="analytics-months">
             {analytics.months.map((month) => {
               const label = new Date(month.monthStart + "T00:00:00").toLocaleDateString("en-IN", { month: "short", year: "2-digit" });
