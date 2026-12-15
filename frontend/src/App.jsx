@@ -15,6 +15,7 @@ import {
   getWeeklySpending,
   getCategorySpending,
   getTransactions,
+  getCategories,
 } from "./lib/api.js";
 
 const currency = new Intl.NumberFormat("en-IN", {
@@ -122,8 +123,18 @@ function App() {
     setExportingReports(true);
     setExportError("");
     try {
-      const transactions = await fetchAllTransactions((filters) => getTransactions(filters));
-      const csv = buildReportCsv({ ...analytics, transactions });
+      const [transactions, categoryResult] = await Promise.all([
+        fetchAllTransactions((filters) => getTransactions(filters)),
+        getCategories().catch(() => ({ categories: [] })),
+      ]);
+      const categoryNames = new Map(
+        (categoryResult.categories || []).map((category) => [category.id, category.name]),
+      );
+      const transactionsWithCategoryNames = transactions.map((transaction) => ({
+        ...transaction,
+        categoryName: categoryNames.get(transaction.categoryId) || "Uncategorised",
+      }));
+      const csv = buildReportCsv({ ...analytics, transactions: transactionsWithCategoryNames });
       const blob = new Blob(["\uFEFF", csv], { type: "text/csv;charset=utf-8;" });
       const url = URL.createObjectURL(blob);
       const link = document.createElement("a");
