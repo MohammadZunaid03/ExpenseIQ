@@ -2,7 +2,8 @@ import { useState } from "react";
 import { loginUser, registerUser } from "./lib/api.js";
 import { useLanguage } from "./LanguageContext.jsx";
 
-function AuthScreen({ onAuthenticated }) {\n  const { language, setLanguage, t } = useLanguage();
+function AuthScreen({ onAuthenticated }) {
+  const { language, setLanguage, t } = useLanguage();
   const [mode, setMode] = useState("login");
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
@@ -48,7 +49,8 @@ function AuthScreen({ onAuthenticated }) {\n  const { language, setLanguage, t }
   }
 
   return (
-    <main className="auth-page">\n      <label className="language-picker auth-language-picker"><span className="visually-hidden">{t("Language")}</span><select value={language} onChange={(event) => setLanguage(event.target.value)} aria-label={t("Language")}><option value="en">English</option><option value="hi">हिन्दी</option></select></label>
+    <main className="auth-page">
+      <label className="language-picker auth-language-picker"><span className="visually-hidden">{t("Language")}</span><select value={language} onChange={(event) => setLanguage(event.target.value)} aria-label={t("Language")}><option value="en">English</option><option value="hi">हिन्दी</option></select></label>
       <section className="auth-intro">
         <a className="auth-brand" href="/" aria-label="ExpenseIQ home">
           <span className="brand-mark">E</span>
