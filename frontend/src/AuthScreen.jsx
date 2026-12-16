@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { loginUser, registerUser } from "./lib/api.js";
+import { useLanguage } from "./LanguageContext.jsx";
 
-function AuthScreen({ onAuthenticated }) {
+function AuthScreen({ onAuthenticated }) {\n  const { language, setLanguage, t } = useLanguage();
   const [mode, setMode] = useState("login");
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
@@ -47,18 +48,18 @@ function AuthScreen({ onAuthenticated }) {
   }
 
   return (
-    <main className="auth-page">
+    <main className="auth-page">\n      <label className="language-picker auth-language-picker"><span className="visually-hidden">{t("Language")}</span><select value={language} onChange={(event) => setLanguage(event.target.value)} aria-label={t("Language")}><option value="en">English</option><option value="hi">हिन्दी</option></select></label>
       <section className="auth-intro">
         <a className="auth-brand" href="/" aria-label="ExpenseIQ home">
           <span className="brand-mark">E</span>
           <span>Expense<span className="brand-light">IQ</span></span>
         </a>
         <div className="auth-intro-copy">
-          <span className="eyebrow">A CLEARER VIEW OF YOUR MONEY</span>
-          <h1>Make confident decisions with every rupee.</h1>
-          <p>Bring your everyday spending, budgets, and savings goals into one calm, easy-to-understand space.</p>
+          <span className="eyebrow">{t("A CLEARER VIEW OF YOUR MONEY")}</span>
+          <h1>{t("Make confident decisions with every rupee.")}</h1>
+          <p>{t("Bring your everyday spending, budgets, and savings goals into one calm, easy-to-understand space.")}</p>
         </div>
-        <p className="auth-intro-foot">Your money. Your plan. Your progress.</p>
+        <p className="auth-intro-foot">{t("Your money. Your plan. Your progress.")}</p>
       </section>
 
       <section className="auth-form-side">
@@ -74,7 +75,7 @@ function AuthScreen({ onAuthenticated }) {
           <form className="auth-form" onSubmit={handleSubmit}>
             {isRegistering && (
               <label className="auth-field">
-                <span>Full name</span>
+                <span>{t("Full name")}</span>
                 <input
                   type="text"
                   value={fullName}
@@ -89,7 +90,7 @@ function AuthScreen({ onAuthenticated }) {
             )}
 
             <label className="auth-field">
-              <span>Email address</span>
+              <span>{t("Email address")}</span>
               <input
                 type="email"
                 value={email}
@@ -102,7 +103,7 @@ function AuthScreen({ onAuthenticated }) {
             </label>
 
             <label className="auth-field">
-              <span>Password</span>
+              <span>{t("Password")}</span>
               <input
                 type="password"
                 value={password}
@@ -117,7 +118,7 @@ function AuthScreen({ onAuthenticated }) {
 
             {isRegistering && (
               <label className="auth-field">
-                <span>Confirm password</span>
+                <span>{t("Confirm password")}</span>
                 <input
                   type="password"
                   value={confirmPassword}
@@ -131,7 +132,7 @@ function AuthScreen({ onAuthenticated }) {
               </label>
             )}
 
-            {error && <p className="auth-error" role="alert">{error}</p>}
+            {error && <p className="auth-error" role="alert">{t(error)}</p>}
 
             <button className="auth-submit" type="submit" disabled={isSubmitting}>
               {isSubmitting
@@ -148,7 +149,7 @@ function AuthScreen({ onAuthenticated }) {
               {isRegistering ? "Sign in" : "Create an account"}
             </button>
           </p>
-          <p className="auth-security-note">Your password is securely hashed before it is stored.</p>
+          <p className="auth-security-note">{t("Your password is securely hashed before it is stored.")}</p>
         </div>
       </section>
     </main>
