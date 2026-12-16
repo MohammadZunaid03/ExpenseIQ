@@ -287,7 +287,7 @@ function TransactionManager({ addFormRequest = 0, onTransactionsChanged = () => 
                 onChange={handleFieldChange}
                 placeholder={t("UPI, cash, card...")}
               />
-              {formErrors.paymentMethod && <small>{formErrors.paymentMethod}</small>}
+              {formErrors.paymentMethod && <small>{t(formErrors.paymentMethod)}</small>}
             </label>
             <label className="transaction-field-wide">
               <span>{t("Description")}</span>
@@ -299,7 +299,7 @@ function TransactionManager({ addFormRequest = 0, onTransactionsChanged = () => 
                 onChange={handleFieldChange}
                 placeholder={t("Add an optional note")}
               />
-              {formErrors.description && <small>{formErrors.description}</small>}
+              {formErrors.description && <small>{t(formErrors.description)}</small>}
             </label>
           </div>
           {formError && <p className="transaction-error" role="alert">{t(formError)}</p>}
