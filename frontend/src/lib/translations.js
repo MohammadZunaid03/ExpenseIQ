@@ -26,6 +26,31 @@ export const translations = {
     "Current savings cannot exceed the target.":"मौजूदा बचत लक्ष्य से अधिक नहीं हो सकती।",
     "Choose a valid target date.":"सही लक्ष्य तारीख चुनें।",
     "Use the transactions section to review your saved records.":"अपने सहेजे गए रिकॉर्ड देखने के लिए लेन-देन अनुभाग खोलें।"
+,
+    "12000":"12000",
+    "Reports & analytics":"रिपोर्ट और विश्लेषण",
+    "In":"आय",
+    "Out":"खर्च",
+    "This cannot be undone.":"यह कार्रवाई वापस नहीं की जा सकती।",
+    "Enter your password":"अपना पासवर्ड दर्ज करें",
+    "At least 8 characters":"कम से कम 8 अक्षर",
+    "Enter your password again":"अपना पासवर्ड फिर से दर्ज करें",
+    "e.g. Emergency fund":"जैसे आपातकालीन निधि",
+    "of":"में से",
+    "Use the transactions section to review your saved records.":"अपने सहेजे गए रिकॉर्ड देखने के लिए लेन-देन अनुभाग खोलें।",
+    "Summary unavailable":"सारांश उपलब्ध नहीं",
+    "No previous-month data":"पिछले महीने का डेटा उपलब्ध नहीं",
+    "No weekly spending data is available yet.":"अभी साप्ताहिक खर्च का डेटा उपलब्ध नहीं है।",
+    "No target date":"कोई लक्ष्य तारीख नहीं",
+    "Your account":"आपका खाता",
+    "Personal workspace":"व्यक्तिगत कार्यस्थान",
+    "Add your first income or expense to start tracking your money.":"पैसों का हिसाब रखने के लिए अपनी पहली आय या खर्च जोड़ें।",
+    "No matching transactions":"कोई मेल खाता लेन-देन नहीं",
+    "No transactions yet":"अभी कोई लेन-देन नहीं",
+    "Try changing your search or filter.":"अपनी खोज या फ़िल्टर बदलकर देखें।",
+    "No budgets yet":"अभी कोई बजट नहीं",
+    "No savings goals yet":"अभी कोई बचत लक्ष्य नहीं",
+    "All expense categories":"खर्च की सभी श्रेणियाँ"
   }
 };
 
