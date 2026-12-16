@@ -36,7 +36,8 @@ function formatDate(value) {
   });
 }
 
-function TransactionManager({ addFormRequest = 0, onTransactionsChanged = () => {} }) {\n  const { t } = useLanguage();
+function TransactionManager({ addFormRequest = 0, onTransactionsChanged = () => {} }) {
+  const { t } = useLanguage();
   const [transactions, setTransactions] = useState([]);
   const [categories, setCategories] = useState([]);
   const [filter, setFilter] = useState("all");
