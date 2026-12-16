@@ -212,23 +212,23 @@ function App() {
         </a>
         <p className="nav-caption">{t("WORKSPACE")}</p>
         <nav id="main-navigation" className="navigation" aria-label="Main navigation">
-          <a className="nav-link active" href="#overview" onClick={() => setMobileMenuOpen(false)}><span>▦</span> Overview</a>
-          <a className="nav-link" href="#transactions" onClick={() => setMobileMenuOpen(false)}><span>↔</span> Transactions</a>
-          <a className="nav-link" href="#budgets" onClick={() => setMobileMenuOpen(false)}><span>◷</span> Budgets</a>
-          <a className="nav-link" href="#reports" onClick={() => setMobileMenuOpen(false)}><span>▥</span> Reports</a>
-          <a className="nav-link" href="#goals" onClick={() => setMobileMenuOpen(false)}><span>◎</span> Savings goals</a>
+          <a className="nav-link active" href="#overview" onClick={() => setMobileMenuOpen(false)}><span>▦</span> {t("Overview")}</a>
+          <a className="nav-link" href="#transactions" onClick={() => setMobileMenuOpen(false)}><span>↔</span> {t("Transactions")}</a>
+          <a className="nav-link" href="#budgets" onClick={() => setMobileMenuOpen(false)}><span>◷</span> {t("Budgets")}</a>
+          <a className="nav-link" href="#reports" onClick={() => setMobileMenuOpen(false)}><span>▥</span> {t("Reports")}</a>
+          <a className="nav-link" href="#goals" onClick={() => setMobileMenuOpen(false)}><span>◎</span> {t("Savings goals")}</a>
         </nav>
         <div className="sidebar-bottom">
           <div className="help-card">
             <span className="help-icon">✦</span>
-            <strong>Make every rupee count.</strong>
-            <p>Small steps today build stronger financial habits tomorrow.</p>
+            <strong>{t("Make every rupee count.")}</strong>
+            <p>{t("Small steps today build stronger financial habits tomorrow.")}</p>
           </div>
           <div className="profile">
             <div className="avatar">{initials || "U"}</div>
             <div className="profile-details">
-              <strong>{user?.fullName || "Your account"}</strong>
-              <small>{user?.email || "Personal workspace"}</small>
+              <strong>{user?.fullName || t("Your account")}</strong>
+              <small>{user?.email || t("Personal workspace")}</small>
             </div>
             <button className="profile-logout" type="button" onClick={handleLogout}>{t("Log out")}</button>
           </div>
@@ -251,7 +251,7 @@ function App() {
           <div><h2>{t("Good to see you,")} {firstName} 👋</h2><p>{t("Here’s what’s happening with your money.")}</p></div>
         </section>
 
-        <section className="summary-grid" aria-label="Your financial summary" aria-busy={overviewLoading}>
+        <section className="summary-grid" aria-label={t("Your financial summary")} aria-busy={overviewLoading}>
           {summaryCards.map((card) => (
             <article className="summary-card" key={card.label}>
               <div className="card-top"><span>{card.label}</span><span className="card-icon">{card.icon}</span></div>
@@ -268,7 +268,7 @@ function App() {
               <div className="chart-total"><span>{t("Last 4 weeks")}</span><strong>{currency.format(weeklyTotal)}</strong><small>{t(weeklySpendingError || "Expense transactions · INR")}</small></div>
               {weeklySpending.length > 0 ? (
                 <>
-                  <div className="bars" aria-label="Weekly spending based on saved expense transactions">
+                  <div className="bars" aria-label={t("Weekly spending based on saved expense transactions")}>
                     {weeklySpending.map((week) => {
                       const amount = Number(week.totalSpent) || 0;
                       const height = getWeeklyBarHeight(amount, weeklyMaximum);
@@ -280,7 +280,7 @@ function App() {
                   </div>
                 </>
               ) : (
-                <p className="transaction-state" role="status">{weeklySpendingError || "No weekly spending data is available yet."}</p>
+                <p className="transaction-state" role="status">{t(weeklySpendingError || "No weekly spending data is available yet.")}</p>
               )}
             </div>
           </article>
@@ -290,7 +290,7 @@ function App() {
 
 
         <section className="panel analytics-panel">
-          <div className="panel-heading"><div><h3>Reports &amp; analytics</h3><p>{t("Monthly cash flow and expense categories from your saved transactions")}</p></div><button className="secondary-button" type="button" onClick={handleExportReports} disabled={exportingReports}>{exportingReports ? "Preparing report…" : "Download full CSV"}</button></div>
+          <div className="panel-heading"><div><h3>{t("Reports & analytics")}</h3><p>{t("Monthly cash flow and expense categories from your saved transactions")}</p></div><button className="secondary-button" type="button" onClick={handleExportReports} disabled={exportingReports}>{exportingReports ? "Preparing report…" : "Download full CSV"}</button></div>
           {analyticsError && <p className="transaction-error" role="alert">{t(analyticsError)}</p>}
           {exportError && <p className="transaction-error" role="alert">{t(exportError)}</p>}
           <div className="analytics-months">
@@ -306,13 +306,13 @@ function App() {
                     <span className="expense-bar" title={"Expenses " + currency.format(expenses)} style={{ height: (expenses / maximum * 100) + "%" }} />
                   </div>
                   <strong>{label}</strong>
-                  <small>In {currency.format(income)}</small>
-                  <small>Out {currency.format(expenses)}</small>
+                  <small>{t("In")} {currency.format(income)}</small>
+                  <small>{t("Out")} {currency.format(expenses)}</small>
                 </div>
               );
             })}
           </div>
-          <div className="analytics-legend"><span><i className="income-dot" /> Income</span><span><i className="expense-dot" /> Expenses</span></div>
+          <div className="analytics-legend"><span><i className="income-dot" /> {t("Income")}</span><span><i className="expense-dot" /> {t("Expenses")}</span></div>
           <div className="category-report">
             <h4>{t("This month's expense breakdown")}</h4>
             {analytics.categories.length ? analytics.categories.map((item) => (
