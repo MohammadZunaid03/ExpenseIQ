@@ -174,7 +174,7 @@ function BudgetManager() {
       {formOpen && (
         <form className="transaction-form" onSubmit={handleSubmit}>
           <div className="transaction-form-heading">
-            <h4>{editingId ? "Edit budget" : "Create a budget"}</h4>
+            <h4>{t(editingId ? "Edit budget" : "Create a budget")}</h4>
             <span>{t("Track total or category-specific expenses")}</span>
           </div>
           <div className="transaction-form-grid">
@@ -204,7 +204,7 @@ function BudgetManager() {
           </div>
           <div className="transaction-form-actions">
             <button className="secondary-button" type="button" disabled={saving} onClick={() => setFormOpen(false)}>{t("Cancel")}</button>
-            <button className="primary-button" type="submit" disabled={saving}>{saving ? "Saving…" : editingId ? "Save changes" : "Create budget"}</button>
+            <button className="primary-button" type="submit" disabled={saving}>{t(saving ? "Saving…" : editingId ? "Save changes" : "Create budget")}</button>
           </div>
         </form>
       )}
@@ -229,22 +229,22 @@ function BudgetManager() {
                 <div className="budget-item-heading">
                   <div>
                     <strong>{budget.name}</strong>
-                    <span>{budget.categoryName || "All expense categories"} · {formatDate(String(budget.periodStart).slice(0, 10))} – {formatDate(String(budget.periodEnd).slice(0, 10))}</span>
+                    <span>{t(budget.categoryName || "All expense categories")} · {formatDate(String(budget.periodStart).slice(0, 10))} – {formatDate(String(budget.periodEnd).slice(0, 10))}</span>
                   </div>
                   <div className="budget-item-actions">
                     <button type="button" onClick={() => openEdit(budget)}>{t("Edit")}</button>
-                    <button type="button" disabled={deletingId === budget.id} onClick={() => handleDelete(budget)}>{deletingId === budget.id ? "Deleting…" : "Delete"}</button>
+                    <button type="button" disabled={deletingId === budget.id} onClick={() => handleDelete(budget)}>{t(deletingId === budget.id ? "Deleting…" : "Delete")}</button>
                   </div>
                 </div>
                 <div className="budget-item-numbers">
                   <strong>{currency.format(spent)} <span>{t("spent")}</span></strong>
-                  <span>of {currency.format(limit)}</span>
+                  <span>{t("of")} {currency.format(limit)}</span>
                 </div>
                 <div className="budget-progress" role="progressbar" aria-label={budget.name + " usage"} aria-valuemin="0" aria-valuemax="100" aria-valuenow={Math.min(percent, 100)}>
                   <span className={remaining < 0 ? "over" : ""} style={{ width: Math.min(Math.max(percent, 0), 100) + "%" }} />
                 </div>
                 <div className="budget-item-footer">
-                  <span>{percent}% used</span>
+                  <span>{percent}% {t("used")}</span>
                   <strong className={remaining < 0 ? "over-budget" : ""}>{t(remaining < 0 ? "Over by " : "Remaining ")}{currency.format(Math.abs(remaining))}</strong>
                 </div>
               </article>
