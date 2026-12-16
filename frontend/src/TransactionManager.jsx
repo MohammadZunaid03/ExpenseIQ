@@ -182,7 +182,7 @@ function TransactionManager({ addFormRequest = 0, onTransactionsChanged = () => 
           <p>{t("Your income and expense records")}</p>
         </div>
         <button className="primary-button transaction-add-button" type="button" onClick={openCreateForm}>
-          ＋ Add transaction
+          {t("＋ Add transaction")}
         </button>
       </div>
 
@@ -318,8 +318,8 @@ function TransactionManager({ addFormRequest = 0, onTransactionsChanged = () => 
         <div className="transaction-empty">
           <strong>{t(search || filter !== "all" ? "No matching transactions" : "No transactions yet")}</strong>
           <p>{search || filter !== "all"
-            ? "Try changing your search or filter."
-            : "Add your first income or expense to start tracking your money."}</p>
+            ? t("Try changing your search or filter.")
+            : t("Add your first income or expense to start tracking your money.")}</p>
           {!search && filter === "all" && (
             <button className="text-button" type="button" onClick={openCreateForm}>{t("Add your first transaction")}</button>
           )}
