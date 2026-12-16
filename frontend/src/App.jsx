@@ -236,7 +236,8 @@ function App() {
       </aside>
 
       <main className="main-content" id="overview">
-        <header className="topbar">\n          <button className="mobile-menu-toggle" type="button" aria-label={mobileMenuOpen ? t("Close navigation menu") : t("Open navigation menu")} aria-expanded={mobileMenuOpen} onClick={() => setMobileMenuOpen((open) => !open)}>{mobileMenuOpen ? "✕" : "☰"}</button>
+        <header className="topbar">
+          <button className="mobile-menu-toggle" type="button" aria-label={mobileMenuOpen ? t("Close navigation menu") : t("Open navigation menu")} aria-expanded={mobileMenuOpen} onClick={() => setMobileMenuOpen((open) => !open)}>{mobileMenuOpen ? "✕" : "☰"}</button>
           <div><span className="eyebrow">{t("PERSONAL FINANCE")}</span><h1>{t("Overview")}</h1></div>
           <div className="topbar-actions">
             <label className="language-picker"><span className="visually-hidden">{t("Language")}</span><select value={language} onChange={(event) => setLanguage(event.target.value)} aria-label={t("Language")}><option value="en">English</option><option value="hi">हिन्दी</option></select></label><span className="date-label">{t("Your financial snapshot")}</span>
