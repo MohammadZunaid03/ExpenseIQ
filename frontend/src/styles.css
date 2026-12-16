@@ -132,3 +132,68 @@
   .savings-contribution-form { grid-template-columns: 1fr; }
   .savings-contribution-form .primary-button { grid-column: auto; }
 }
+
+
+/* Mobile navigation and language control */
+.mobile-menu-toggle {
+  display: none;
+  width: 40px;
+  height: 40px;
+  flex: 0 0 40px;
+  border: 1px solid #e1e7ee;
+  border-radius: 9px;
+  background: #fff;
+  color: #182230;
+  font-size: 20px;
+  cursor: pointer;
+}
+.language-picker { display: inline-flex; align-items: center; }
+.language-picker select {
+  min-height: 36px;
+  border: 1px solid #e1e7ee;
+  border-radius: 8px;
+  padding: 0 28px 0 10px;
+  background: #fff;
+  color: #354052;
+  font: inherit;
+  font-size: 11px;
+  cursor: pointer;
+}
+.language-picker select:focus-visible, .mobile-menu-toggle:focus-visible {
+  outline: 3px solid #15966a55;
+  outline-offset: 2px;
+}
+.auth-language-picker { position: absolute; top: 20px; right: 24px; z-index: 2; }
+@media (max-width: 760px) {
+  .mobile-menu-toggle { display: inline-grid; place-items: center; }
+  .app-shell { position: relative; overflow-x: clip; }
+  .sidebar {
+    position: fixed;
+    z-index: 30;
+    inset: 0 auto 0 0;
+    width: min(280px, 84vw);
+    height: 100dvh;
+    overflow-y: auto;
+    transform: translateX(-105%);
+    transition: transform .22s ease;
+    box-shadow: 12px 0 32px #102a231f;
+  }
+  .sidebar.mobile-open { transform: translateX(0); }
+  .topbar { display: flex; align-items: center; gap: 12px; }
+  .topbar > div:first-of-type { min-width: 0; flex: 1; }
+  .topbar-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .topbar-actions .date-label, .topbar-actions .logout-button { display: none; }
+  .topbar-actions .primary-button { min-height: 36px; padding: 0 10px; font-size: 10px; }
+  .language-picker select { min-height: 36px; }
+  .main-content { min-width: 0; }
+}
+@media (max-width: 480px) {
+  .topbar { gap: 8px; }
+  .topbar h1 { font-size: 20px; }
+  .topbar-actions { gap: 6px; }
+  .topbar-actions .primary-button { max-width: 122px; white-space: normal; line-height: 1.2; }
+  .auth-language-picker { top: 12px; right: 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sidebar { transition: none; }
+}
