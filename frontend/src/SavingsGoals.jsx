@@ -163,16 +163,16 @@ export default function SavingsGoals() {
       {error && <div className="transaction-error" role="alert"><span>{t(error)}</span><button type="button" onClick={loadGoals}>Retry</button></div>}
       {formOpen && (
         <form className="transaction-form" onSubmit={submit}>
-          <div className="transaction-form-heading"><h4>{editingId ? "Edit savings goal" : "Create a savings goal"}</h4><span>{t("Set a target and track what you have saved")}</span></div>
+          <div className="transaction-form-heading"><h4>{t(editingId ? "Edit savings goal" : "Create a savings goal")}</h4><span>{t("Set a target and track what you have saved")}</span></div>
           <div className="transaction-form-grid">
             <label className="transaction-field-wide"><span>{t("Goal name *")}</span><input name="name" value={form.name} onChange={change} maxLength="120" placeholder={t("e.g. Emergency fund")} required /></label>
             <label><span>{t("Target amount (₹) *")}</span><input name="targetAmount" type="number" min="0.01" step="0.01" value={form.targetAmount} onChange={change} required /></label>
-            <label><span>{editingId ? "Current saved total (₹)" : "Already saved (₹)"}</span><input name="currentAmount" type="number" min="0" step="0.01" value={form.currentAmount} onChange={change} disabled={Boolean(editingId)} required />{editingId && <small>{t("Add a contribution below to increase this total.")}</small>}</label>
+            <label><span>{t(editingId ? "Current saved total (₹)" : "Already saved (₹)")}</span><input name="currentAmount" type="number" min="0" step="0.01" value={form.currentAmount} onChange={change} disabled={Boolean(editingId)} required />{editingId && <small>{t("Add a contribution below to increase this total.")}</small>}</label>
             <label><span>{t("Target date")}</span><input name="targetDate" type="date" value={form.targetDate} onChange={change} /></label>
           </div>
           <div className="transaction-form-actions">
             <button className="secondary-button" type="button" disabled={saving} onClick={() => setFormOpen(false)}>{t("Cancel")}</button>
-            <button className="primary-button" type="submit" disabled={saving}>{saving ? "Saving…" : editingId ? "Save changes" : "Create goal"}</button>
+            <button className="primary-button" type="submit" disabled={saving}>{t(saving ? "Saving…" : editingId ? "Save changes" : "Create goal")}</button>
           </div>
         </form>
       )}
@@ -187,19 +187,19 @@ export default function SavingsGoals() {
             const remaining = Math.max(Number(goal.remainingAmount) || 0, 0);
             return (
               <article className="savings-goal-item" key={goal.id}>
-                <div className="savings-goal-heading"><div><strong>{goal.name}</strong><span>{t("Target date: ")}{displayDate(goal.targetDate)}</span></div><div className="budget-item-actions"><button type="button" onClick={() => openEdit(goal)}>{t("Edit")}</button><button type="button" disabled={deletingId === goal.id} onClick={() => remove(goal)}>{deletingId === goal.id ? "Deleting…" : "Delete"}</button></div></div>
+                <div className="savings-goal-heading"><div><strong>{goal.name}</strong><span>{t("Target date: ")}{displayDate(goal.targetDate)}</span></div><div className="budget-item-actions"><button type="button" onClick={() => openEdit(goal)}>{t("Edit")}</button><button type="button" disabled={deletingId === goal.id} onClick={() => remove(goal)}>{t(deletingId === goal.id ? "Deleting…" : "Delete")}</button></div></div>
                 <div className="budget-item-numbers"><strong>{currency.format(saved)} <span>{t("saved")}</span></strong><span>of {currency.format(target)}</span></div>
                 <div className="budget-progress" role="progressbar" aria-label={goal.name + " savings progress"} aria-valuemin="0" aria-valuemax="100" aria-valuenow={percent}><span style={{ width: percent + "%" }} /></div>
-                <div className="budget-item-footer"><span>{percent}% complete</span><strong>{remaining === 0 ? "Goal reached" : currency.format(remaining) + " remaining"}</strong></div>
+                <div className="budget-item-footer"><span>{percent}% {t("complete")}</span><strong>{remaining === 0 ? t("Goal reached") : currency.format(remaining) + " " + t("remaining")}</strong></div>
                 <div className="savings-contribution-actions">
                   <button className="secondary-button" type="button" onClick={() => { setContributionGoalId(contributionGoalId === goal.id ? null : goal.id); setContributionError(""); setContributionForm({ amount: "", note: "" }); }}>{t("＋ Add contribution")}</button>
-                  <button className="text-button" type="button" onClick={() => historyGoalId === goal.id ? setHistoryGoalId(null) : loadContributionHistory(goal.id)}> {historyGoalId === goal.id ? "Hide history" : "View history"}</button>
+                  <button className="text-button" type="button" onClick={() => historyGoalId === goal.id ? setHistoryGoalId(null) : loadContributionHistory(goal.id)}> {t(historyGoalId === goal.id ? "Hide history" : "View history")}</button>
                 </div>
                 {contributionGoalId === goal.id && (
                   <form className="savings-contribution-form" onSubmit={(event) => submitContribution(event, goal.id)}>
                     <label><span>{t("Deposit amount (₹)")}</span><input type="number" name="amount" min="0.01" step="0.01" max={remaining.toFixed(2)} value={contributionForm.amount} onChange={(event) => setContributionForm((current) => ({ ...current, amount: event.target.value }))} required /></label>
                     <label><span>{t("Note (optional)")}</span><input type="text" name="note" maxLength="240" value={contributionForm.note} onChange={(event) => setContributionForm((current) => ({ ...current, note: event.target.value }))} placeholder={t("e.g. Monthly savings")} /></label>
-                    <button className="primary-button" type="submit" disabled={contributionSaving || remaining <= 0}>{contributionSaving ? "Adding…" : "Save contribution"}</button>
+                    <button className="primary-button" type="submit" disabled={contributionSaving || remaining <= 0}>{t(contributionSaving ? "Adding…" : "Save contribution")}</button>
                   </form>
                 )}
                 {contributionError && (contributionGoalId === goal.id || historyGoalId === goal.id) && <p className="transaction-error" role="alert">{t(contributionError)}</p>}
@@ -209,7 +209,7 @@ export default function SavingsGoals() {
                     {contributionLoading ? <p className="transaction-state">{t("Loading history…")}</p> : (contributionsByGoal[goal.id] || []).length ? (
                       (contributionsByGoal[goal.id] || []).map((item) => (
                         <div className="savings-contribution-row" key={item.id}>
-                          <span>{item.note || "Savings deposit"}<small>{new Date(item.contributedAt).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}</small></span>
+                          <span>{item.note || t("Savings deposit")}<small>{new Date(item.contributedAt).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}</small></span>
                           <strong>+{currency.format(Number(item.amount) || 0)}</strong>
                         </div>
                       ))
