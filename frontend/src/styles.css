@@ -197,3 +197,15 @@
 @media (prefers-reduced-motion: reduce) {
   .sidebar { transition: none; }
 }
+
+@media (max-width: 760px) {
+  .mobile-menu-backdrop {
+    position: fixed;
+    z-index: 20;
+    inset: 0;
+    border: 0;
+    background: #0b1725a6;
+    cursor: pointer;
+  }
+  .sidebar.mobile-open { z-index: 30; }
+}
