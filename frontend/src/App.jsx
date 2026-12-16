@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import AuthScreen from "./AuthScreen.jsx";
+import { useLanguage } from "./LanguageContext.jsx";
 import TransactionManager from "./TransactionManager.jsx";
 import BudgetManager from "./BudgetManager.jsx";
 import SavingsGoals from "./SavingsGoals.jsx";
@@ -31,6 +32,8 @@ function formatChange(value) {
 }
 
 function App() {
+  const { language, setLanguage, t } = useLanguage();
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [authStatus, setAuthStatus] = useState("checking");
   const [user, setUser] = useState(null);
   const [overview, setOverview] = useState(null);
@@ -162,7 +165,7 @@ function App() {
   }
 
   if (authStatus === "checking") {
-    return <div className="auth-loading" role="status">Loading your ExpenseIQ workspace…</div>;
+    return <div className="auth-loading" role="status">{t("Loading…")}</div>;
   }
 
   if (authStatus === "signed-out") {
@@ -202,18 +205,18 @@ function App() {
 
   return (
     <div className="app-shell">
-      <aside className="sidebar">
+      <aside className={"sidebar" + (mobileMenuOpen ? " mobile-open" : "")}>
         <a className="brand" href="/" aria-label="ExpenseIQ home">
           <span className="brand-mark">E</span>
           <span>Expense<span className="brand-light">IQ</span></span>
         </a>
-        <p className="nav-caption">WORKSPACE</p>
+        <p className="nav-caption">{t("WORKSPACE")}</p>
         <nav className="navigation" aria-label="Main navigation">
-          <a className="nav-link active" href="#overview"><span>▦</span> Overview</a>
-          <a className="nav-link" href="#transactions"><span>↔</span> Transactions</a>
-          <a className="nav-link" href="#budgets"><span>◷</span> Budgets</a>
-          <a className="nav-link" href="#reports"><span>▥</span> Reports</a>
-          <a className="nav-link" href="#goals"><span>◎</span> Savings goals</a>
+          <a className="nav-link active" href="#overview" onClick={() => setMobileMenuOpen(false)}><span>▦</span> Overview</a>
+          <a className="nav-link" href="#transactions" onClick={() => setMobileMenuOpen(false)}><span>↔</span> Transactions</a>
+          <a className="nav-link" href="#budgets" onClick={() => setMobileMenuOpen(false)}><span>◷</span> Budgets</a>
+          <a className="nav-link" href="#reports" onClick={() => setMobileMenuOpen(false)}><span>▥</span> Reports</a>
+          <a className="nav-link" href="#goals" onClick={() => setMobileMenuOpen(false)}><span>◎</span> Savings goals</a>
         </nav>
         <div className="sidebar-bottom">
           <div className="help-card">
@@ -227,23 +230,23 @@ function App() {
               <strong>{user?.fullName || "Your account"}</strong>
               <small>{user?.email || "Personal workspace"}</small>
             </div>
-            <button className="profile-logout" type="button" onClick={handleLogout}>Log out</button>
+            <button className="profile-logout" type="button" onClick={handleLogout}>{t("Log out")}</button>
           </div>
         </div>
       </aside>
 
       <main className="main-content" id="overview">
-        <header className="topbar">
-          <div><span className="eyebrow">PERSONAL FINANCE</span><h1>Overview</h1></div>
+        <header className="topbar">\n          <button className="mobile-menu-toggle" type="button" aria-label={mobileMenuOpen ? t("Close navigation menu") : t("Open navigation menu")} aria-expanded={mobileMenuOpen} onClick={() => setMobileMenuOpen((open) => !open)}>{mobileMenuOpen ? "✕" : "☰"}</button>
+          <div><span className="eyebrow">{t("PERSONAL FINANCE")}</span><h1>{t("Overview")}</h1></div>
           <div className="topbar-actions">
-            <span className="date-label">Your financial snapshot</span>
-            <button className="primary-button" type="button" onClick={() => setTransactionFormRequest((value) => value + 1)}>＋ Add transaction</button>
-            <button className="logout-button" type="button" onClick={handleLogout}>Log out</button>
+            <label className="language-picker"><span className="visually-hidden">{t("Language")}</span><select value={language} onChange={(event) => setLanguage(event.target.value)} aria-label={t("Language")}><option value="en">English</option><option value="hi">हिन्दी</option></select></label><span className="date-label">{t("Your financial snapshot")}</span>
+            <button className="primary-button" type="button" onClick={() => setTransactionFormRequest((value) => value + 1)}>{t("＋ Add transaction")}</button>
+            <button className="logout-button" type="button" onClick={handleLogout}>{t("Log out")}</button>
           </div>
         </header>
 
         <section className="welcome-row">
-          <div><h2>Good to see you, {firstName} 👋</h2><p>Here’s what’s happening with your money.</p></div>
+          <div><h2>Good to see you, {firstName} 👋</h2><p>{t("Here’s what’s happening with your money.")}</p></div>
         </section>
 
         <section className="summary-grid" aria-label="Your financial summary" aria-busy={overviewLoading}>
@@ -251,16 +254,16 @@ function App() {
             <article className="summary-card" key={card.label}>
               <div className="card-top"><span>{card.label}</span><span className="card-icon">{card.icon}</span></div>
               <strong className="amount">{overviewLoading ? "Loading…" : card.amount}</strong>
-              <span className={"change " + card.tone}>{overviewError ? "Summary unavailable" : card.change}</span>
+              <span className={"change " + card.tone}>{overviewError ? t("Summary unavailable") : t(card.change)}</span>
             </article>
           ))}
         </section>
 
         <section className="content-grid">
           <article className="panel spending-panel" id="reports">
-            <div className="panel-heading"><div><h3>Spending overview</h3><p>Your spending activity at a glance</p></div><button className="select-button" type="button">This month⌄</button></div>
+            <div className="panel-heading"><div><h3>{t("Spending overview")}</h3><p>{t("Your spending activity at a glance")}</p></div><button className="select-button" type="button">{t("This month⌄")}</button></div>
             <div className="chart-placeholder">
-              <div className="chart-total"><span>Last 4 weeks</span><strong>{currency.format(weeklyTotal)}</strong><small>{weeklySpendingError || "Expense transactions · INR"}</small></div>
+              <div className="chart-total"><span>{t("Last 4 weeks")}</span><strong>{currency.format(weeklyTotal)}</strong><small>{weeklySpendingError || "Expense transactions · INR"}</small></div>
               {weeklySpending.length > 0 ? (
                 <>
                   <div className="bars" aria-label="Weekly spending based on saved expense transactions">
@@ -285,9 +288,9 @@ function App() {
 
 
         <section className="panel analytics-panel">
-          <div className="panel-heading"><div><h3>Reports &amp; analytics</h3><p>Monthly cash flow and expense categories from your saved transactions</p></div><button className="secondary-button" type="button" onClick={handleExportReports} disabled={exportingReports}>{exportingReports ? "Preparing report…" : "Download full CSV"}</button></div>
-          {analyticsError && <p className="transaction-error" role="alert">{analyticsError}</p>}
-          {exportError && <p className="transaction-error" role="alert">{exportError}</p>}
+          <div className="panel-heading"><div><h3>Reports &amp; analytics</h3><p>{t("Monthly cash flow and expense categories from your saved transactions")}</p></div><button className="secondary-button" type="button" onClick={handleExportReports} disabled={exportingReports}>{exportingReports ? "Preparing report…" : "Download full CSV"}</button></div>
+          {analyticsError && <p className="transaction-error" role="alert">{t(analyticsError)}</p>}
+          {exportError && <p className="transaction-error" role="alert">{t(exportError)}</p>}
           <div className="analytics-months">
             {analytics.months.map((month) => {
               const label = new Date(month.monthStart + "T00:00:00").toLocaleDateString("en-IN", { month: "short", year: "2-digit" });
@@ -309,13 +312,13 @@ function App() {
           </div>
           <div className="analytics-legend"><span><i className="income-dot" /> Income</span><span><i className="expense-dot" /> Expenses</span></div>
           <div className="category-report">
-            <h4>This month's expense breakdown</h4>
+            <h4>{t("This month's expense breakdown")}</h4>
             {analytics.categories.length ? analytics.categories.map((item) => (
               <div className="category-report-row" key={item.categoryName}>
                 <span><i style={{ background: item.color }} />{item.categoryName}</span>
                 <strong>{currency.format(Number(item.amount) || 0)}</strong>
               </div>
-            )) : <p className="transaction-state">No expense categories recorded this month yet.</p>}
+            )) : <p className="transaction-state">{t("No expense categories recorded this month yet.")}</p>}
           </div>
         </section>
         <SavingsGoals />
