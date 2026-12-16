@@ -211,7 +211,7 @@ function App() {
           <span>Expense<span className="brand-light">IQ</span></span>
         </a>
         <p className="nav-caption">{t("WORKSPACE")}</p>
-        <nav className="navigation" aria-label="Main navigation">
+        <nav id="main-navigation" className="navigation" aria-label="Main navigation">
           <a className="nav-link active" href="#overview" onClick={() => setMobileMenuOpen(false)}><span>▦</span> Overview</a>
           <a className="nav-link" href="#transactions" onClick={() => setMobileMenuOpen(false)}><span>↔</span> Transactions</a>
           <a className="nav-link" href="#budgets" onClick={() => setMobileMenuOpen(false)}><span>◷</span> Budgets</a>
@@ -235,9 +235,10 @@ function App() {
         </div>
       </aside>
 
+      {mobileMenuOpen && <button className="mobile-menu-backdrop" type="button" aria-label={t("Close navigation menu")} onClick={() => setMobileMenuOpen(false)} />}
       <main className="main-content" id="overview">
         <header className="topbar">
-          <button className="mobile-menu-toggle" type="button" aria-label={mobileMenuOpen ? t("Close navigation menu") : t("Open navigation menu")} aria-expanded={mobileMenuOpen} onClick={() => setMobileMenuOpen((open) => !open)}>{mobileMenuOpen ? "✕" : "☰"}</button>
+          <button className="mobile-menu-toggle" type="button" aria-label={mobileMenuOpen ? t("Close navigation menu") : t("Open navigation menu")} aria-expanded={mobileMenuOpen} aria-controls="main-navigation" onClick={() => setMobileMenuOpen((open) => !open)}>{mobileMenuOpen ? "✕" : "☰"}</button>
           <div><span className="eyebrow">{t("PERSONAL FINANCE")}</span><h1>{t("Overview")}</h1></div>
           <div className="topbar-actions">
             <label className="language-picker"><span className="visually-hidden">{t("Language")}</span><select value={language} onChange={(event) => setLanguage(event.target.value)} aria-label={t("Language")}><option value="en">English</option><option value="hi">हिन्दी</option></select></label><span className="date-label">{t("Your financial snapshot")}</span>
