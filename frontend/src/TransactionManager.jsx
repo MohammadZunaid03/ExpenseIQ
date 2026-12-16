@@ -156,7 +156,7 @@ function TransactionManager({ addFormRequest = 0, onTransactionsChanged = () => 
   }
 
   async function handleDelete(transaction) {
-    const confirmed = window.confirm("Delete " + transaction.title + "? This cannot be undone.");
+    const confirmed = window.confirm(t("Delete") + " " + transaction.title + "? " + t("This cannot be undone."));
     if (!confirmed) return;
 
     setDeletingId(transaction.id);
@@ -217,7 +217,7 @@ function TransactionManager({ addFormRequest = 0, onTransactionsChanged = () => 
       {formOpen && (
         <form className="transaction-form" onSubmit={handleSubmit}>
           <div className="transaction-form-heading">
-            <h4>{editingId ? "Edit transaction" : "Add a transaction"}</h4>
+            <h4>{t(editingId ? "Edit transaction" : "Add a transaction")}</h4>
             <span>{t("Fields marked with * are required")}</span>
           </div>
           <div className="transaction-form-grid">
@@ -306,7 +306,7 @@ function TransactionManager({ addFormRequest = 0, onTransactionsChanged = () => 
           <div className="transaction-form-actions">
             <button className="secondary-button" type="button" onClick={closeForm} disabled={saving}>{t("Cancel")}</button>
             <button className="primary-button" type="submit" disabled={saving}>
-              {saving ? "Saving…" : editingId ? "Save changes" : "Save transaction"}
+              {t(saving ? "Saving…" : editingId ? "Save changes" : "Save transaction")}
             </button>
           </div>
         </form>
@@ -316,7 +316,7 @@ function TransactionManager({ addFormRequest = 0, onTransactionsChanged = () => 
         <p className="transaction-state" role="status">{t("Loading transactions…")}</p>
       ) : transactions.length === 0 ? (
         <div className="transaction-empty">
-          <strong>{search || filter !== "all" ? "No matching transactions" : "No transactions yet"}</strong>
+          <strong>{t(search || filter !== "all" ? "No matching transactions" : "No transactions yet")}</strong>
           <p>{search || filter !== "all"
             ? "Try changing your search or filter."
             : "Add your first income or expense to start tracking your money."}</p>
@@ -336,7 +336,7 @@ function TransactionManager({ addFormRequest = 0, onTransactionsChanged = () => 
                 <div className="transaction-description">
                   <strong>{transaction.title}</strong>
                   <span>
-                    {isIncome ? "Income" : "Expense"}
+                    {t(isIncome ? "Income" : "Expense")}
                     {categories.find((category) => category.id === transaction.categoryId)?.name
                       ? " · " + categories.find((category) => category.id === transaction.categoryId).name : ""}
                     {transaction.categoryName ? " · " + transaction.categoryName : ""}
