@@ -49,6 +49,15 @@ function App() {
   const [exportError, setExportError] = useState("");
 
   useEffect(() => {
+    if (!mobileMenuOpen) return undefined;
+    const handleEscape = (event) => {
+      if (event.key === "Escape") setMobileMenuOpen(false);
+    };
+    window.addEventListener("keydown", handleEscape);
+    return () => window.removeEventListener("keydown", handleEscape);
+  }, [mobileMenuOpen]);
+
+  useEffect(() => {
     if (!getStoredAccessToken()) {
       setAuthStatus("signed-out");
       return;
