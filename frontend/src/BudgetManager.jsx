@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useLanguage } from "./LanguageContext.jsx";
 import {
   createBudget,
   deleteBudget,
