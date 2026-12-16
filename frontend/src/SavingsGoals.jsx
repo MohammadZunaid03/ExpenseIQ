@@ -11,7 +11,8 @@ function displayDate(value) {
   return new Date(String(value).slice(0, 10) + "T00:00:00").toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
 }
 
-export default function SavingsGoals() {\n  const { t } = useLanguage();
+export default function SavingsGoals() {
+  const { t } = useLanguage();
   const [goals, setGoals] = useState([]);
   const [form, setForm] = useState(blankForm);
   const [editingId, setEditingId] = useState(null);
