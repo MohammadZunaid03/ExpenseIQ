@@ -175,21 +175,21 @@ function App() {
   const firstName = user?.fullName?.split(" ")[0] || "there";
   const summaryCards = [
     {
-      label: "Total balance",
+      label: t("Total balance"),
       amount: overview ? currency.format(Number(overview.totalBalance)) : "—",
-      change: "Net income minus expenses",
+      change: t("Net income minus expenses"),
       tone: "neutral",
       icon: "↗",
     },
     {
-      label: "Monthly income",
+      label: t("Monthly income"),
       amount: overview ? currency.format(Number(overview.monthIncome)) : "—",
       change: formatChange(overview?.incomeChange),
       tone: overview?.incomeChange < 0 ? "negative" : "positive",
       icon: "↓",
     },
     {
-      label: "Monthly expenses",
+      label: t("Monthly expenses"),
       amount: overview ? currency.format(Number(overview.monthExpenses)) : "—",
       change: formatChange(overview?.expenseChange),
       tone: overview?.expenseChange > 0 ? "negative" : "positive",
@@ -247,7 +247,7 @@ function App() {
         </header>
 
         <section className="welcome-row">
-          <div><h2>Good to see you, {firstName} 👋</h2><p>{t("Here’s what’s happening with your money.")}</p></div>
+          <div><h2>{t("Good to see you,")} {firstName} 👋</h2><p>{t("Here’s what’s happening with your money.")}</p></div>
         </section>
 
         <section className="summary-grid" aria-label="Your financial summary" aria-busy={overviewLoading}>
@@ -264,7 +264,7 @@ function App() {
           <article className="panel spending-panel" id="reports">
             <div className="panel-heading"><div><h3>{t("Spending overview")}</h3><p>{t("Your spending activity at a glance")}</p></div><button className="select-button" type="button">{t("This month⌄")}</button></div>
             <div className="chart-placeholder">
-              <div className="chart-total"><span>{t("Last 4 weeks")}</span><strong>{currency.format(weeklyTotal)}</strong><small>{weeklySpendingError || "Expense transactions · INR"}</small></div>
+              <div className="chart-total"><span>{t("Last 4 weeks")}</span><strong>{currency.format(weeklyTotal)}</strong><small>{t(weeklySpendingError || "Expense transactions · INR")}</small></div>
               {weeklySpending.length > 0 ? (
                 <>
                   <div className="bars" aria-label="Weekly spending based on saved expense transactions">
@@ -324,7 +324,7 @@ function App() {
         </section>
         <SavingsGoals />
         <TransactionManager addFormRequest={transactionFormRequest} onTransactionsChanged={() => setTransactionRefreshVersion((value) => value + 1)} />
-        <p className="demo-note">{overviewError ? overviewError + " Use the transactions section to review your saved records." : "Balance, monthly totals and weekly spending are calculated from your saved transactions."}</p>
+        <p className="demo-note">{overviewError ? t(overviewError) + " " + t("Use the transactions section to review your saved records.") : t("Balance, monthly totals and weekly spending are calculated from your saved transactions.")}</p>
       </main>
     </div>
   );
