@@ -26,8 +26,10 @@ test("scales chart bars within the visible range", () => {
   assert.equal(getWeeklyBarHeight(150, 100), 100);
 });
 
-test("formats valid week labels and safely handles malformed dates", () => {
+test("formats valid week labels and safely handles malformed or impossible dates", () => {
   assert.equal(formatWeekLabel("not-a-date"), "—");
   assert.equal(formatWeekLabel(null), "—");
+  assert.equal(formatWeekLabel("2026-02-30"), "—");
+  assert.equal(formatWeekLabel("2026-13-01"), "—");
   assert.notEqual(formatWeekLabel("2026-12-07"), "—");
 });

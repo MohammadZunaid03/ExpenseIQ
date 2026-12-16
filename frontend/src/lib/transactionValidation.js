@@ -8,22 +8,23 @@ function isValidDate(value) {
 }
 
 export function validateTransactionForm(values) {
+  const form = values && typeof values === "object" ? values : {};
   const errors = {};
-  const amount = typeof values.amount === "string" ? values.amount.trim() : String(values.amount ?? "");
-  const title = typeof values.title === "string" ? values.title.trim() : "";
+  const amount = typeof form.amount === "string" ? form.amount.trim() : String(form.amount ?? "");
+  const title = typeof form.title === "string" ? form.title.trim() : "";
 
-  if (!["income", "expense"].includes(values.type)) errors.type = "Choose income or expense.";
+  if (!["income", "expense"].includes(form.type)) errors.type = "Choose income or expense.";
   if (!AMOUNT_PATTERN.test(amount) || Number(amount) <= 0) {
     errors.amount = "Enter a positive amount with up to two decimal places.";
   }
   if (!title || title.length > 160) errors.title = "Enter a title (maximum 160 characters).";
-  if (typeof values.description !== "string" || values.description.length > 2000) {
+  if (typeof form.description !== "string" || form.description.length > 2000) {
     errors.description = "Description must be 2,000 characters or fewer.";
   }
-  if (typeof values.paymentMethod !== "string" || values.paymentMethod.length > 30) {
+  if (typeof form.paymentMethod !== "string" || form.paymentMethod.length > 30) {
     errors.paymentMethod = "Payment method must be 30 characters or fewer.";
   }
-  if (!isValidDate(values.transactionDate)) errors.transactionDate = "Choose a valid date.";
+  if (!isValidDate(form.transactionDate)) errors.transactionDate = "Choose a valid date.";
 
   return { isValid: Object.keys(errors).length === 0, errors };
 }

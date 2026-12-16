@@ -40,3 +40,13 @@ test("enforces optional field limits", () => {
   assert.ok(result.errors.paymentMethod);
   assert.ok(result.errors.description);
 });
+
+test("returns field errors instead of throwing for null or missing form data", () => {
+  for (const values of [null, undefined]) {
+    const result = validateTransactionForm(values);
+    assert.equal(result.isValid, false);
+    for (const field of ["type", "amount", "title", "description", "paymentMethod", "transactionDate"]) {
+      assert.ok(result.errors[field], "Expected " + field + " validation error");
+    }
+  }
+});

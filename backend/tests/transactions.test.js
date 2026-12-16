@@ -215,6 +215,18 @@ test("GET applies filters and scopes the query to the authenticated user", async
   assert.deepEqual(pool.lastQuery.params, [USER_A, "expense", "2026-11-01", "2026-11-30", "%grocery%", 25, 5]);
 });
 
+test("GET escapes LIKE wildcards so search text is matched literally", async (t) => {
+  const pool = createFakePool();
+  const api = await startTestApi(t, pool);
+  const params = new URLSearchParams({ search: "100%_done\\receipt" });
+  const response = await fetch(api.baseUrl + "?" + params.toString(), {
+    headers: { Authorization: "Bearer " + api.token },
+  });
+
+  assert.equal(response.status, 200);
+  assert.deepEqual(pool.lastQuery.params, [USER_A, "%100\\%\\_done\\\\receipt%", 20, 0]);
+});
+
 test("PUT and DELETE cannot modify another user's transaction", async (t) => {
   const pool = createFakePool([{
     id: TRANSACTION_ID,

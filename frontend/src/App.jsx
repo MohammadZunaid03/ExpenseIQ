@@ -1,8 +1,12 @@
 import { useEffect, useState } from "react";
 import AuthScreen from "./AuthScreen.jsx";
+import { useLanguage } from "./LanguageContext.jsx";
 import TransactionManager from "./TransactionManager.jsx";
 import BudgetManager from "./BudgetManager.jsx";
+import SavingsGoals from "./SavingsGoals.jsx";
 import { formatWeekLabel, getWeeklyBarHeight, summarizeWeeklySpending } from "./lib/weeklySpending.js";
+import { buildReportCsv } from "./lib/reportCsv.js";
+import { fetchAllTransactions } from "./lib/fetchAllTransactions.js";
 import {
   clearAccessToken,
   getCurrentUser,
@@ -10,6 +14,9 @@ import {
   storeAccessToken,
   getOverview,
   getWeeklySpending,
+  getCategorySpending,
+  getTransactions,
+  getCategories,
 } from "./lib/api.js";
 
 const currency = new Intl.NumberFormat("en-IN", {
@@ -25,6 +32,8 @@ function formatChange(value) {
 }
 
 function App() {
+  const { language, setLanguage, t } = useLanguage();
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [authStatus, setAuthStatus] = useState("checking");
   const [user, setUser] = useState(null);
   const [overview, setOverview] = useState(null);
@@ -34,6 +43,19 @@ function App() {
   const [weeklySpending, setWeeklySpending] = useState([]);
   const [weeklySpendingError, setWeeklySpendingError] = useState("");
   const [transactionRefreshVersion, setTransactionRefreshVersion] = useState(0);
+  const [analytics, setAnalytics] = useState({ categories: [], months: [] });
+  const [analyticsError, setAnalyticsError] = useState("");
+  const [exportingReports, setExportingReports] = useState(false);
+  const [exportError, setExportError] = useState("");
+
+  useEffect(() => {
+    if (!mobileMenuOpen) return undefined;
+    const handleEscape = (event) => {
+      if (event.key === "Escape") setMobileMenuOpen(false);
+    };
+    window.addEventListener("keydown", handleEscape);
+    return () => window.removeEventListener("keydown", handleEscape);
+  }, [mobileMenuOpen]);
 
   useEffect(() => {
     if (!getStoredAccessToken()) {
@@ -88,22 +110,71 @@ function App() {
     };
   }, [authStatus, transactionRefreshVersion]);
 
+
+  useEffect(() => {
+    if (authStatus !== "signed-in") return undefined;
+    let cancelled = false;
+    setAnalyticsError("");
+    getCategorySpending()
+      .then((result) => {
+        if (!cancelled) setAnalytics({ categories: result.categories || [], months: result.months || [] });
+      })
+      .catch((error) => {
+        if (!cancelled) setAnalyticsError(error.message || "Could not load reports.");
+      });
+    return () => { cancelled = true; };
+  }, [authStatus, transactionRefreshVersion]);
+
   function handleAuthenticated(result) {
     storeAccessToken(result.accessToken);
     setUser(result.user);
     setAuthStatus("signed-in");
   }
 
+  async function handleExportReports() {
+    setExportingReports(true);
+    setExportError("");
+    try {
+      const [transactions, categoryResult] = await Promise.all([
+        fetchAllTransactions((filters) => getTransactions(filters)),
+        getCategories().catch(() => ({ categories: [] })),
+      ]);
+      const categoryNames = new Map(
+        (categoryResult.categories || []).map((category) => [category.id, category.name]),
+      );
+      const transactionsWithCategoryNames = transactions.map((transaction) => ({
+        ...transaction,
+        categoryName: categoryNames.get(transaction.categoryId) || "Uncategorised",
+      }));
+      const csv = buildReportCsv({ ...analytics, transactions: transactionsWithCategoryNames });
+      const blob = new Blob(["\uFEFF", csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "expenseiq-full-report.csv";
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    } catch (error) {
+      setExportError(error.message || "Could not export your financial report.");
+    } finally {
+      setExportingReports(false);
+    }
+  }
+
   function handleLogout() {
     clearAccessToken();
     setUser(null);
     setOverview(null);
+    setAnalytics({ categories: [], months: [] });
+    setAnalyticsError("");
     setOverviewError("");
     setAuthStatus("signed-out");
   }
 
   if (authStatus === "checking") {
-    return <div className="auth-loading" role="status">Loading your ExpenseIQ workspace…</div>;
+    return <div className="auth-loading" role="status">{t("Loading…")}</div>;
   }
 
   if (authStatus === "signed-out") {
@@ -113,21 +184,21 @@ function App() {
   const firstName = user?.fullName?.split(" ")[0] || "there";
   const summaryCards = [
     {
-      label: "Total balance",
+      label: t("Total balance"),
       amount: overview ? currency.format(Number(overview.totalBalance)) : "—",
-      change: "Net income minus expenses",
+      change: t("Net income minus expenses"),
       tone: "neutral",
       icon: "↗",
     },
     {
-      label: "Monthly income",
+      label: t("Monthly income"),
       amount: overview ? currency.format(Number(overview.monthIncome)) : "—",
       change: formatChange(overview?.incomeChange),
       tone: overview?.incomeChange < 0 ? "negative" : "positive",
       icon: "↓",
     },
     {
-      label: "Monthly expenses",
+      label: t("Monthly expenses"),
       amount: overview ? currency.format(Number(overview.monthExpenses)) : "—",
       change: formatChange(overview?.expenseChange),
       tone: overview?.expenseChange > 0 ? "negative" : "positive",
@@ -143,68 +214,70 @@ function App() {
 
   return (
     <div className="app-shell">
-      <aside className="sidebar">
+      <aside className={"sidebar" + (mobileMenuOpen ? " mobile-open" : "")}>
         <a className="brand" href="/" aria-label="ExpenseIQ home">
           <span className="brand-mark">E</span>
           <span>Expense<span className="brand-light">IQ</span></span>
         </a>
-        <p className="nav-caption">WORKSPACE</p>
-        <nav className="navigation" aria-label="Main navigation">
-          <a className="nav-link active" href="#overview"><span>▦</span> Overview</a>
-          <a className="nav-link" href="#transactions"><span>↔</span> Transactions</a>
-          <a className="nav-link" href="#budgets"><span>◷</span> Budgets</a>
-          <a className="nav-link" href="#reports"><span>▥</span> Reports</a>
-          <a className="nav-link" href="#goals"><span>◎</span> Savings goals</a>
+        <p className="nav-caption">{t("WORKSPACE")}</p>
+        <nav id="main-navigation" className="navigation" aria-label="Main navigation">
+          <a className="nav-link active" href="#overview" onClick={() => setMobileMenuOpen(false)}><span>▦</span> {t("Overview")}</a>
+          <a className="nav-link" href="#transactions" onClick={() => setMobileMenuOpen(false)}><span>↔</span> {t("Transactions")}</a>
+          <a className="nav-link" href="#budgets" onClick={() => setMobileMenuOpen(false)}><span>◷</span> {t("Budgets")}</a>
+          <a className="nav-link" href="#reports" onClick={() => setMobileMenuOpen(false)}><span>▥</span> {t("Reports")}</a>
+          <a className="nav-link" href="#goals" onClick={() => setMobileMenuOpen(false)}><span>◎</span> {t("Savings goals")}</a>
         </nav>
         <div className="sidebar-bottom">
           <div className="help-card">
             <span className="help-icon">✦</span>
-            <strong>Make every rupee count.</strong>
-            <p>Small steps today build stronger financial habits tomorrow.</p>
+            <strong>{t("Make every rupee count.")}</strong>
+            <p>{t("Small steps today build stronger financial habits tomorrow.")}</p>
           </div>
           <div className="profile">
             <div className="avatar">{initials || "U"}</div>
             <div className="profile-details">
-              <strong>{user?.fullName || "Your account"}</strong>
-              <small>{user?.email || "Personal workspace"}</small>
+              <strong>{user?.fullName || t("Your account")}</strong>
+              <small>{user?.email || t("Personal workspace")}</small>
             </div>
-            <button className="profile-logout" type="button" onClick={handleLogout}>Log out</button>
+            <button className="profile-logout" type="button" onClick={handleLogout}>{t("Log out")}</button>
           </div>
         </div>
       </aside>
 
+      {mobileMenuOpen && <button className="mobile-menu-backdrop" type="button" aria-label={t("Close navigation menu")} onClick={() => setMobileMenuOpen(false)} />}
       <main className="main-content" id="overview">
         <header className="topbar">
-          <div><span className="eyebrow">PERSONAL FINANCE</span><h1>Overview</h1></div>
+          <button className="mobile-menu-toggle" type="button" aria-label={mobileMenuOpen ? t("Close navigation menu") : t("Open navigation menu")} aria-expanded={mobileMenuOpen} aria-controls="main-navigation" onClick={() => setMobileMenuOpen((open) => !open)}>{mobileMenuOpen ? "✕" : "☰"}</button>
+          <div><span className="eyebrow">{t("PERSONAL FINANCE")}</span><h1>{t("Overview")}</h1></div>
           <div className="topbar-actions">
-            <span className="date-label">Your financial snapshot</span>
-            <button className="primary-button" type="button" onClick={() => setTransactionFormRequest((value) => value + 1)}>＋ Add transaction</button>
-            <button className="logout-button" type="button" onClick={handleLogout}>Log out</button>
+            <label className="language-picker"><span className="visually-hidden">{t("Language")}</span><select value={language} onChange={(event) => setLanguage(event.target.value)} aria-label={t("Language")}><option value="en">English</option><option value="hi">हिन्दी</option></select></label><span className="date-label">{t("Your financial snapshot")}</span>
+            <button className="primary-button" type="button" onClick={() => setTransactionFormRequest((value) => value + 1)}>{t("＋ Add transaction")}</button>
+            <button className="logout-button" type="button" onClick={handleLogout}>{t("Log out")}</button>
           </div>
         </header>
 
         <section className="welcome-row">
-          <div><h2>Good to see you, {firstName} 👋</h2><p>Here’s what’s happening with your money.</p></div>
+          <div><h2>{t("Good to see you,")} {firstName} 👋</h2><p>{t("Here’s what’s happening with your money.")}</p></div>
         </section>
 
-        <section className="summary-grid" aria-label="Your financial summary" aria-busy={overviewLoading}>
+        <section className="summary-grid" aria-label={t("Your financial summary")} aria-busy={overviewLoading}>
           {summaryCards.map((card) => (
             <article className="summary-card" key={card.label}>
               <div className="card-top"><span>{card.label}</span><span className="card-icon">{card.icon}</span></div>
               <strong className="amount">{overviewLoading ? "Loading…" : card.amount}</strong>
-              <span className={"change " + card.tone}>{overviewError ? "Summary unavailable" : card.change}</span>
+              <span className={"change " + card.tone}>{overviewError ? t("Summary unavailable") : t(card.change)}</span>
             </article>
           ))}
         </section>
 
         <section className="content-grid">
           <article className="panel spending-panel" id="reports">
-            <div className="panel-heading"><div><h3>Spending overview</h3><p>Your spending activity at a glance</p></div><button className="select-button" type="button">This month⌄</button></div>
+            <div className="panel-heading"><div><h3>{t("Spending overview")}</h3><p>{t("Your spending activity at a glance")}</p></div><button className="select-button" type="button">{t("This month⌄")}</button></div>
             <div className="chart-placeholder">
-              <div className="chart-total"><span>Last 4 weeks</span><strong>{currency.format(weeklyTotal)}</strong><small>{weeklySpendingError || "Expense transactions · INR"}</small></div>
+              <div className="chart-total"><span>{t("Last 4 weeks")}</span><strong>{currency.format(weeklyTotal)}</strong><small>{t(weeklySpendingError || "Expense transactions · INR")}</small></div>
               {weeklySpending.length > 0 ? (
                 <>
-                  <div className="bars" aria-label="Weekly spending based on saved expense transactions">
+                  <div className="bars" aria-label={t("Weekly spending based on saved expense transactions")}>
                     {weeklySpending.map((week) => {
                       const amount = Number(week.totalSpent) || 0;
                       const height = getWeeklyBarHeight(amount, weeklyMaximum);
@@ -216,7 +289,7 @@ function App() {
                   </div>
                 </>
               ) : (
-                <p className="transaction-state" role="status">{weeklySpendingError || "No weekly spending data is available yet."}</p>
+                <p className="transaction-state" role="status">{t(weeklySpendingError || "No weekly spending data is available yet.")}</p>
               )}
             </div>
           </article>
@@ -224,8 +297,44 @@ function App() {
           <BudgetManager />
         </section>
 
+
+        <section className="panel analytics-panel">
+          <div className="panel-heading"><div><h3>{t("Reports & analytics")}</h3><p>{t("Monthly cash flow and expense categories from your saved transactions")}</p></div><button className="secondary-button" type="button" onClick={handleExportReports} disabled={exportingReports}>{exportingReports ? "Preparing report…" : "Download full CSV"}</button></div>
+          {analyticsError && <p className="transaction-error" role="alert">{t(analyticsError)}</p>}
+          {exportError && <p className="transaction-error" role="alert">{t(exportError)}</p>}
+          <div className="analytics-months">
+            {analytics.months.map((month) => {
+              const label = new Date(month.monthStart + "T00:00:00").toLocaleDateString("en-IN", { month: "short", year: "2-digit" });
+              const income = Number(month.income) || 0;
+              const expenses = Number(month.expenses) || 0;
+              const maximum = Math.max(income, expenses, 1);
+              return (
+                <div className="analytics-month" key={month.monthStart}>
+                  <div className="analytics-month-bars" aria-label={label + " income and expenses"}>
+                    <span className="income-bar" title={"Income " + currency.format(income)} style={{ height: (income / maximum * 100) + "%" }} />
+                    <span className="expense-bar" title={"Expenses " + currency.format(expenses)} style={{ height: (expenses / maximum * 100) + "%" }} />
+                  </div>
+                  <strong>{label}</strong>
+                  <small>{t("In")} {currency.format(income)}</small>
+                  <small>{t("Out")} {currency.format(expenses)}</small>
+                </div>
+              );
+            })}
+          </div>
+          <div className="analytics-legend"><span><i className="income-dot" /> {t("Income")}</span><span><i className="expense-dot" /> {t("Expenses")}</span></div>
+          <div className="category-report">
+            <h4>{t("This month's expense breakdown")}</h4>
+            {analytics.categories.length ? analytics.categories.map((item) => (
+              <div className="category-report-row" key={item.categoryName}>
+                <span><i style={{ background: item.color }} />{item.categoryName}</span>
+                <strong>{currency.format(Number(item.amount) || 0)}</strong>
+              </div>
+            )) : <p className="transaction-state">{t("No expense categories recorded this month yet.")}</p>}
+          </div>
+        </section>
+        <SavingsGoals />
         <TransactionManager addFormRequest={transactionFormRequest} onTransactionsChanged={() => setTransactionRefreshVersion((value) => value + 1)} />
-        <p className="demo-note">{overviewError ? overviewError + " Use the transactions section to review your saved records." : "Balance, monthly totals and weekly spending are calculated from your saved transactions."}</p>
+        <p className="demo-note">{overviewError ? t(overviewError) + " " + t("Use the transactions section to review your saved records.") : t("Balance, monthly totals and weekly spending are calculated from your saved transactions.")}</p>
       </main>
     </div>
   );
