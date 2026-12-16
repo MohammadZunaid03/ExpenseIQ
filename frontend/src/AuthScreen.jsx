@@ -70,8 +70,8 @@ function AuthScreen({ onAuthenticated }) {
           <h2>{t(isRegistering ? "Create your account" : "Sign in to ExpenseIQ")}</h2>
           <p className="auth-subtitle">
             {isRegistering
-              ? "Start building a better picture of your finances."
-              : "Enter your details to open your personal workspace."}
+              ? t("Start building a better picture of your finances.")
+              : t("Enter your details to open your personal workspace.")}
           </p>
 
           <form className="auth-form" onSubmit={handleSubmit}>
@@ -138,10 +138,10 @@ function AuthScreen({ onAuthenticated }) {
 
             <button className="auth-submit" type="submit" disabled={isSubmitting}>
               {isSubmitting
-                ? "Please wait…"
+                ? t("Please wait…")
                 : isRegistering
-                  ? "Create account"
-                  : "Sign in"}
+                  ? t("Create account")
+                   : t("Sign in")}
             </button>
           </form>
 
