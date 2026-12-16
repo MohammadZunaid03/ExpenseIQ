@@ -8,6 +8,7 @@ import {
 } from "./lib/api.js";
 import { validateTransactionForm } from "./lib/transactionValidation.js";
 import { toLocalDateInputValue } from "./lib/dateOnly.js";
+import { useLanguage } from "./LanguageContext.jsx";
 
 const currency = new Intl.NumberFormat("en-IN", {
   style: "currency",
@@ -35,7 +36,7 @@ function formatDate(value) {
   });
 }
 
-function TransactionManager({ addFormRequest = 0, onTransactionsChanged = () => {} }) {
+function TransactionManager({ addFormRequest = 0, onTransactionsChanged = () => {} }) {\n  const { t } = useLanguage();
   const [transactions, setTransactions] = useState([]);
   const [categories, setCategories] = useState([]);
   const [filter, setFilter] = useState("all");
@@ -176,8 +177,8 @@ function TransactionManager({ addFormRequest = 0, onTransactionsChanged = () => 
     <section className="panel transactions-panel live-transactions-panel" id="transactions">
       <div className="panel-heading">
         <div>
-          <h3>Transactions</h3>
-          <p>Your income and expense records</p>
+          <h3>{t("Transactions")}</h3>
+          <p>{t("Your income and expense records")}</p>
         </div>
         <button className="primary-button transaction-add-button" type="button" onClick={openCreateForm}>
           ＋ Add transaction
@@ -186,29 +187,29 @@ function TransactionManager({ addFormRequest = 0, onTransactionsChanged = () => 
 
       <div className="transaction-toolbar">
         <label className="transaction-search">
-          <span className="visually-hidden">Search transactions</span>
+          <span className="visually-hidden">{t("Search transactions")}</span>
           <input
             type="search"
             value={search}
             onChange={(event) => setSearch(event.target.value)}
-            placeholder="Search title or description"
+            placeholder={t("Search title or description")}
           />
         </label>
         <label className="transaction-filter">
-          <span className="visually-hidden">Filter transactions by type</span>
+          <span className="visually-hidden">{t("Filter transactions by type")}</span>
           <select value={filter} onChange={(event) => setFilter(event.target.value)}>
-            <option value="all">All transactions</option>
-            <option value="income">Income</option>
-            <option value="expense">Expenses</option>
+            <option value="all">{t("All transactions")}</option>
+            <option value="income">{t("Income")}</option>
+            <option value="expense">{t("Expenses")}</option>
           </select>
         </label>
       </div>
 
-      {notice && <p className="transaction-notice" role="status">{notice}</p>}
+      {notice && <p className="transaction-notice" role="status">{t(notice)}</p>}
       {loadError && (
         <div className="transaction-error" role="alert">
-          <span>{loadError}</span>
-          <button type="button" onClick={() => setRefreshVersion((value) => value + 1)}>Retry</button>
+          <span>{t(loadError)}</span>
+          <button type="button" onClick={() => setRefreshVersion((value) => value + 1)}>{t("Retry")}</button>
         </div>
       )}
 
@@ -216,19 +217,19 @@ function TransactionManager({ addFormRequest = 0, onTransactionsChanged = () => 
         <form className="transaction-form" onSubmit={handleSubmit}>
           <div className="transaction-form-heading">
             <h4>{editingId ? "Edit transaction" : "Add a transaction"}</h4>
-            <span>Fields marked with * are required</span>
+            <span>{t("Fields marked with * are required")}</span>
           </div>
           <div className="transaction-form-grid">
             <label>
-              <span>Type *</span>
+              <span>{t("Type *")}</span>
               <select name="type" value={form.type} onChange={handleFieldChange} required>
-                <option value="expense">Expense</option>
-                <option value="income">Income</option>
+                <option value="expense">{t("Expense")}</option>
+                <option value="income">{t("Income")}</option>
               </select>
-              {formErrors.type && <small>{formErrors.type}</small>}
+              {formErrors.type && <small>{t(formErrors.type)}</small>}
             </label>
             <label>
-              <span>Amount (₹) *</span>
+              <span>{t("Amount (₹) *")}</span>
               <input
                 name="amount"
                 type="number"
@@ -240,32 +241,32 @@ function TransactionManager({ addFormRequest = 0, onTransactionsChanged = () => 
                 placeholder="0.00"
                 required
               />
-              {formErrors.amount && <small>{formErrors.amount}</small>}
+              {formErrors.amount && <small>{t(formErrors.amount)}</small>}
             </label>
             <label className="transaction-field-wide">
-              <span>Title *</span>
+              <span>{t("Title *")}</span>
               <input
                 name="title"
                 type="text"
                 maxLength="160"
                 value={form.title}
                 onChange={handleFieldChange}
-                placeholder="e.g. Monthly stipend"
+                placeholder={t("e.g. Monthly stipend")}
                 required
               />
-              {formErrors.title && <small>{formErrors.title}</small>}
+              {formErrors.title && <small>{t(formErrors.title)}</small>}
             </label>
             <label>
-              <span>Category</span>
+              <span>{t("Category")}</span>
               <select name="categoryId" value={form.categoryId} onChange={handleFieldChange}>
-                <option value="">Uncategorised</option>
+                <option value="">{t("Uncategorised")}</option>
                 {categories.filter((category) => category.type === form.type).map((category) => (
                   <option value={category.id} key={category.id}>{category.name}</option>
                 ))}
               </select>
             </label>
             <label>
-              <span>Date *</span>
+              <span>{t("Date *")}</span>
               <input
                 name="transactionDate"
                 type="date"
@@ -273,36 +274,36 @@ function TransactionManager({ addFormRequest = 0, onTransactionsChanged = () => 
                 onChange={handleFieldChange}
                 required
               />
-              {formErrors.transactionDate && <small>{formErrors.transactionDate}</small>}
+              {formErrors.transactionDate && <small>{t(formErrors.transactionDate)}</small>}
             </label>
             <label>
-              <span>Payment method</span>
+              <span>{t("Payment method")}</span>
               <input
                 name="paymentMethod"
                 type="text"
                 maxLength="30"
                 value={form.paymentMethod}
                 onChange={handleFieldChange}
-                placeholder="UPI, cash, card..."
+                placeholder={t("UPI, cash, card...")}
               />
               {formErrors.paymentMethod && <small>{formErrors.paymentMethod}</small>}
             </label>
             <label className="transaction-field-wide">
-              <span>Description</span>
+              <span>{t("Description")}</span>
               <textarea
                 name="description"
                 rows="2"
                 maxLength="2000"
                 value={form.description}
                 onChange={handleFieldChange}
-                placeholder="Add an optional note"
+                placeholder={t("Add an optional note")}
               />
               {formErrors.description && <small>{formErrors.description}</small>}
             </label>
           </div>
-          {formError && <p className="transaction-error" role="alert">{formError}</p>}
+          {formError && <p className="transaction-error" role="alert">{t(formError)}</p>}
           <div className="transaction-form-actions">
-            <button className="secondary-button" type="button" onClick={closeForm} disabled={saving}>Cancel</button>
+            <button className="secondary-button" type="button" onClick={closeForm} disabled={saving}>{t("Cancel")}</button>
             <button className="primary-button" type="submit" disabled={saving}>
               {saving ? "Saving…" : editingId ? "Save changes" : "Save transaction"}
             </button>
@@ -311,7 +312,7 @@ function TransactionManager({ addFormRequest = 0, onTransactionsChanged = () => 
       )}
 
       {loading ? (
-        <p className="transaction-state" role="status">Loading transactions…</p>
+        <p className="transaction-state" role="status">{t("Loading transactions…")}</p>
       ) : transactions.length === 0 ? (
         <div className="transaction-empty">
           <strong>{search || filter !== "all" ? "No matching transactions" : "No transactions yet"}</strong>
@@ -319,7 +320,7 @@ function TransactionManager({ addFormRequest = 0, onTransactionsChanged = () => 
             ? "Try changing your search or filter."
             : "Add your first income or expense to start tracking your money."}</p>
           {!search && filter === "all" && (
-            <button className="text-button" type="button" onClick={openCreateForm}>Add your first transaction</button>
+            <button className="text-button" type="button" onClick={openCreateForm}>{t("Add your first transaction")}</button>
           )}
         </div>
       ) : (
@@ -347,12 +348,12 @@ function TransactionManager({ addFormRequest = 0, onTransactionsChanged = () => 
                   {isIncome ? "+" : "−"}{currency.format(Number(transaction.amount))}
                 </strong>
                 <div className="transaction-row-actions">
-                  <button type="button" onClick={() => openEditForm(transaction)} aria-label={"Edit " + transaction.title}>Edit</button>
+                  <button type="button" onClick={() => openEditForm(transaction)} aria-label={t("Edit") + " " + transaction.title}>{t("Edit")}</button>
                   <button
                     type="button"
                     onClick={() => handleDelete(transaction)}
                     disabled={deletingId === transaction.id}
-                    aria-label={"Delete " + transaction.title}
+                    aria-label={t("Delete") + " " + transaction.title}
                   >
                     {deletingId === transaction.id ? "Deleting…" : "Delete"}
                   </button>
