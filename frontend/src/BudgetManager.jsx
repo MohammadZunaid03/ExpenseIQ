@@ -40,7 +40,8 @@ function formatDate(value) {
   });
 }
 
-function BudgetManager() {\n  const { t } = useLanguage();
+function BudgetManager() {
+  const { t } = useLanguage();
   const [budgets, setBudgets] = useState([]);
   const [categories, setCategories] = useState([]);
   const [form, setForm] = useState(emptyForm);
