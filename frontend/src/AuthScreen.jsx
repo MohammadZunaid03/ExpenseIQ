@@ -66,8 +66,8 @@ function AuthScreen({ onAuthenticated }) {
 
       <section className="auth-form-side">
         <div className="auth-card">
-          <span className="auth-kicker">{isRegistering ? "GET STARTED" : "WELCOME BACK"}</span>
-          <h2>{isRegistering ? "Create your account" : "Sign in to ExpenseIQ"}</h2>
+          <span className="auth-kicker">{t(isRegistering ? "GET STARTED" : "WELCOME BACK")}</span>
+          <h2>{t(isRegistering ? "Create your account" : "Sign in to ExpenseIQ")}</h2>
           <p className="auth-subtitle">
             {isRegistering
               ? "Start building a better picture of your finances."
@@ -82,7 +82,7 @@ function AuthScreen({ onAuthenticated }) {
                   type="text"
                   value={fullName}
                   onChange={(event) => setFullName(event.target.value)}
-                  placeholder="Your full name"
+                  placeholder={t("Your full name")}
                   autoComplete="name"
                   minLength={2}
                   maxLength={80}
@@ -110,7 +110,7 @@ function AuthScreen({ onAuthenticated }) {
                 type="password"
                 value={password}
                 onChange={(event) => setPassword(event.target.value)}
-                placeholder={isRegistering ? "At least 8 characters" : "Enter your password"}
+                placeholder={t(isRegistering ? "At least 8 characters" : "Enter your password")}
                 autoComplete={isRegistering ? "new-password" : "current-password"}
                 minLength={isRegistering ? 8 : 1}
                 maxLength={72}
@@ -125,7 +125,7 @@ function AuthScreen({ onAuthenticated }) {
                   type="password"
                   value={confirmPassword}
                   onChange={(event) => setConfirmPassword(event.target.value)}
-                  placeholder="Enter your password again"
+                  placeholder={t("Enter your password again")}
                   autoComplete="new-password"
                   minLength={8}
                   maxLength={72}
@@ -146,9 +146,9 @@ function AuthScreen({ onAuthenticated }) {
           </form>
 
           <p className="auth-switch">
-            {isRegistering ? "Already have an account?" : "New to ExpenseIQ?"}
+            {t(isRegistering ? "Already have an account?" : "New to ExpenseIQ?")}
             <button type="button" onClick={switchMode}>
-              {isRegistering ? "Sign in" : "Create an account"}
+              {t(isRegistering ? "Sign in" : "Create an account")}
             </button>
           </p>
           <p className="auth-security-note">{t("Your password is securely hashed before it is stored.")}</p>
