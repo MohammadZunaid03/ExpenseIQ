@@ -1,0 +1,32 @@
+services:
+  - type: web
+    name: expenseiq-api
+    runtime: node
+    plan: free
+    region: oregon
+    rootDir: backend
+    buildCommand: npm ci
+    startCommand: npm run db:migrate && npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: CLIENT_ORIGIN
+        sync: false
+      - key: DATABASE_URL
+        fromDatabase:
+          name: expenseiq-postgres
+          property: connectionString
+      - key: JWT_SECRET
+        generateValue: true
+      - key: TRUST_PROXY_HOPS
+        value: "1"
+      - key: DATABASE_SSL_MODE
+        value: require
+
+databases:
+  - name: expenseiq-postgres
+    plan: free
+    region: oregon
+    databaseName: expenseiq
+    user: expenseiq

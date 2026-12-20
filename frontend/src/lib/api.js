@@ -1,4 +1,5 @@
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || "http://localhost:5000/api";
+const configuredApiBaseUrl = import.meta.env.VITE_API_BASE_URL;
+const API_BASE_URL = (configuredApiBaseUrl || (import.meta.env.DEV ? "http://localhost:5001/api" : "")).replace(/\/+$/, "");
 const TOKEN_KEY = "expenseiq_access_token";
 
 export function getStoredAccessToken() {
@@ -103,6 +104,9 @@ export function getCategories() {
 }
 export function createCategory(details) {
   return request("/categories", { method: "POST", body: JSON.stringify(details) });
+}
+export function updateCategory(id, details) {
+  return request("/categories/" + encodeURIComponent(id), { method: "PUT", body: JSON.stringify(details) });
 }
 export function deleteCategory(id) {
   return request("/categories/" + encodeURIComponent(id), { method: "DELETE" });

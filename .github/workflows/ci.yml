@@ -97,6 +97,8 @@ jobs:
       - name: Check frontend
         if: steps.detect.outputs.frontend == 'true'
         working-directory: frontend
+        env:
+          VITE_API_BASE_URL: https://expenseiq-ci.example.com/api
         run: |
           npm run lint --if-present
           npm test --if-present

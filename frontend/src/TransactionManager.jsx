@@ -1,4 +1,6 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { useLanguage } from "./LanguageContext.jsx";
+import { toLocalDateInputValue } from "./lib/dateOnly.js";
 import {
   createTransaction,
   getCategories,
@@ -7,8 +9,6 @@ import {
   updateTransaction,
 } from "./lib/api.js";
 import { validateTransactionForm } from "./lib/transactionValidation.js";
-import { toLocalDateInputValue } from "./lib/dateOnly.js";
-import { useLanguage } from "./LanguageContext.jsx";
 
 const currency = new Intl.NumberFormat("en-IN", {
   style: "currency",
@@ -53,13 +53,22 @@ function TransactionManager({ addFormRequest = 0, onTransactionsChanged = () => 
   const [saving, setSaving] = useState(false);
   const [deletingId, setDeletingId] = useState(null);
   const [refreshVersion, setRefreshVersion] = useState(0);
+  const transactionFormRef = useRef(null);
 
   useEffect(() => {
     if (addFormRequest > 0) openCreateForm();
   }, [addFormRequest]);
 
   useEffect(() => {
-    getCategories().then((result) => setCategories(result.categories || [])).catch(() => setCategories([]));
+    if (!formOpen || addFormRequest === 0) return;
+    transactionFormRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+  }, [formOpen, addFormRequest]);
+
+  useEffect(() => {
+    const loadCategories = () => getCategories().then((result) => setCategories(result.categories || [])).catch(() => setCategories([]));
+    loadCategories();
+    window.addEventListener("expenseiq:categories-changed", loadCategories);
+    return () => window.removeEventListener("expenseiq:categories-changed", loadCategories);
   }, []);
 
   useEffect(() => {
@@ -215,7 +224,7 @@ function TransactionManager({ addFormRequest = 0, onTransactionsChanged = () => 
       )}
 
       {formOpen && (
-        <form className="transaction-form" onSubmit={handleSubmit}>
+        <form ref={transactionFormRef} className="transaction-form" onSubmit={handleSubmit}>
           <div className="transaction-form-heading">
             <h4>{t(editingId ? "Edit transaction" : "Add a transaction")}</h4>
             <span>{t("Fields marked with * are required")}</span>
@@ -277,18 +286,34 @@ function TransactionManager({ addFormRequest = 0, onTransactionsChanged = () => 
               />
               {formErrors.transactionDate && <small>{t(formErrors.transactionDate)}</small>}
             </label>
-            <label>
-              <span>{t("Payment method")}</span>
-              <input
-                name="paymentMethod"
-                type="text"
-                maxLength="30"
-                value={form.paymentMethod}
-                onChange={handleFieldChange}
-                placeholder={t("UPI, cash, card...")}
-              />
-              {formErrors.paymentMethod && <small>{t(formErrors.paymentMethod)}</small>}
-            </label>
+            
+<label>
+  <span>{t("Payment method")}</span>
+  <select
+    name="paymentMethod"
+    value={form.paymentMethod}
+    onChange={handleFieldChange}
+  >
+    <option value="">{t("Select payment method")}</option>
+    {[
+      "UPI",
+      "Cash",
+      "Debit Card",
+      "Credit Card",
+      "Net Banking",
+      "Bank Transfer",
+      "Other",
+    ].map((method) => (
+      <option value={method} key={method}>
+        {t(method)}
+      </option>
+    ))}
+  </select>
+  {formErrors.paymentMethod && (
+    <small>{t(formErrors.paymentMethod)}</small>
+  )}
+</label>
+
             <label className="transaction-field-wide">
               <span>{t("Description")}</span>
               <textarea
