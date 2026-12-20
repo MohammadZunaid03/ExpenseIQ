@@ -21,6 +21,8 @@ services:
         generateValue: true
       - key: TRUST_PROXY_HOPS
         value: "1"
+      - key: DATABASE_SSL_MODE
+        value: require
 
 databases:
   - name: expenseiq-postgres
