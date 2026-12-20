@@ -110,7 +110,9 @@ The API starts at http://localhost:5001. The development origins are paired: Vit
 
 The frontend is configured for Vercel in `frontend/vercel.json`. Import this repository and set the Vercel project Root Directory to `frontend`. Set the production environment variable `VITE_API_BASE_URL` to the public Render API origin followed by `/api`, for example `https://expenseiq-api.onrender.com/api`. Production builds reject a missing, non-HTTPS, localhost, or non-`/api` URL rather than silently shipping a browser bundle that calls the developer's machine.
 
-The root `render.yaml` defines a Render free Node web service and free managed PostgreSQL database in the same region. It generates `JWT_SECRET`, reads the database connection string from Render's database resource, and asks for `CLIENT_ORIGIN` so the exact Vercel origin can be entered after Vercel assigns it. Do not use `*` for `CLIENT_ORIGIN`. The Render service runs the idempotent, transaction-wrapped migrations before starting the API; it does not drop or reset tables. A newly provisioned database is blank; no local data is copied.
+The root `render.yaml` defines a Render free Node web service and free managed PostgreSQL database in the same region. It generates `JWT_SECRET`, reads the database connection string from Render's private database resource, and asks for `CLIENT_ORIGIN` so the exact Vercel origin can be entered after Vercel assigns it. Do not use `*` for `CLIENT_ORIGIN`. The Render service runs the idempotent, transaction-wrapped migrations before starting the API; it does not drop or reset tables. A newly provisioned database is blank; no local data is copied.
+
+The Blueprint sets `DATABASE_SSL_MODE=require` only for the internal Render database connection. This keeps TLS encryption enabled while skipping certificate identity verification because Render's private PostgreSQL endpoint uses a self-signed certificate. This trades protection against a certificate-spoofing intermediary on that private connection for compatibility. Other production database connections keep strict certificate verification unless this Render-specific setting is explicitly configured. Never use this mode with a public database URL.
 
 Deployment order: provision the Render Blueprint and blank database, deploy the Vercel project with the generated Render API URL, then set Render `CLIENT_ORIGIN` to the exact Vercel production URL and redeploy the API. If Render requests the Vercel origin during Blueprint setup, use the final production domain you selected in Vercel. Keep the backend and database in the same region and use the database's private connection string reference from the Blueprint.
 
@@ -288,7 +290,8 @@ Copy backend/.env.example to backend/.env and configure:
 - PORT: API server port (default: 5001)
 - NODE_ENV: runtime environment
 - CLIENT_ORIGIN: single allowed frontend origin (development default: `http://localhost:5176`)
-- DATABASE_URL: PostgreSQL connection string
+- DATABASE_URL: PostgreSQL connection string. On Render, use the private internal URL.
+- DATABASE_SSL_MODE: Leave unset for strict production certificate verification. Set to `require` only for Render's private internal PostgreSQL endpoint; TLS stays enabled, but certificate verification is skipped.
 - JWT_SECRET: unique secret used to sign access tokens (at least 32 bytes)
 - JWT_EXPIRES_IN: token lifetime accepted by jsonwebtoken (default: 1h)
 - TRUST_PROXY_HOPS: trusted reverse proxy count (default: 0; set only when the deployment proxy topology is known)
