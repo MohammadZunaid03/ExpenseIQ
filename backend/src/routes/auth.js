@@ -4,8 +4,11 @@ import { getDatabasePool } from "../config/database.js";
 import { requireAuth } from "../middleware/requireAuth.js";
 import { createAccessToken, getJwtSecret } from "../utils/tokens.js";
 import { validateRegistration } from "../utils/validateRegistration.js";
+import { createAuthRateLimiter } from "../middleware/authRateLimit.js";
 
 const router = Router();
+const registrationRateLimit = createAuthRateLimiter({ limit: 5, windowMs: 60 * 60 * 1000 });
+const loginRateLimit = createAuthRateLimiter({ limit: 10, windowMs: 15 * 60 * 1000 });
 
 function authConfigurationAvailable(response) {
   try {
@@ -29,7 +32,7 @@ function publicUser(user) {
   };
 }
 
-router.post("/register", async (request, response) => {
+router.post("/register", registrationRateLimit, async (request, response) => {
   const validation = validateRegistration(request.body);
 
   if (!validation.isValid) {
@@ -80,7 +83,7 @@ router.post("/register", async (request, response) => {
   }
 });
 
-router.post("/login", async (request, response) => {
+router.post("/login", loginRateLimit, async (request, response) => {
   const email = typeof request.body?.email === "string"
     ? request.body.email.trim().toLowerCase()
     : "";

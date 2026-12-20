@@ -72,6 +72,14 @@ function BudgetManager() {
     loadData();
   }, []);
 
+  useEffect(() => {
+    const reloadCategories = () => getCategories()
+      .then((result) => setCategories((result.categories || []).filter((category) => category.type === "expense")))
+      .catch(() => setCategories([]));
+    window.addEventListener("expenseiq:categories-changed", reloadCategories);
+    return () => window.removeEventListener("expenseiq:categories-changed", reloadCategories);
+  }, []);
+
   function openCreate() {
     setEditingId(null);
     setForm(emptyForm());

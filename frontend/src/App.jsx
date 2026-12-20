@@ -4,6 +4,7 @@ import { useLanguage } from "./LanguageContext.jsx";
 import TransactionManager from "./TransactionManager.jsx";
 import BudgetManager from "./BudgetManager.jsx";
 import SavingsGoals from "./SavingsGoals.jsx";
+import CategoryManager from "./CategoryManager.jsx";
 import { formatWeekLabel, getWeeklyBarHeight, summarizeWeeklySpending } from "./lib/weeklySpending.js";
 import { buildReportCsv } from "./lib/reportCsv.js";
 import { fetchAllTransactions } from "./lib/fetchAllTransactions.js";
@@ -34,6 +35,7 @@ function formatChange(value) {
 function App() {
   const { language, setLanguage, t } = useLanguage();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [activeSection, setActiveSection] = useState(() => window.location.hash.slice(1) || "overview");
   const [authStatus, setAuthStatus] = useState("checking");
   const [user, setUser] = useState(null);
   const [overview, setOverview] = useState(null);
@@ -50,12 +52,22 @@ function App() {
 
   useEffect(() => {
     if (!mobileMenuOpen) return undefined;
+    document.body.classList.add("navigation-open");
     const handleEscape = (event) => {
       if (event.key === "Escape") setMobileMenuOpen(false);
     };
     window.addEventListener("keydown", handleEscape);
-    return () => window.removeEventListener("keydown", handleEscape);
+    return () => {
+      document.body.classList.remove("navigation-open");
+      window.removeEventListener("keydown", handleEscape);
+    };
   }, [mobileMenuOpen]);
+
+  useEffect(() => {
+    const updateActiveSection = () => setActiveSection(window.location.hash.slice(1) || "overview");
+    window.addEventListener("hashchange", updateActiveSection);
+    return () => window.removeEventListener("hashchange", updateActiveSection);
+  }, []);
 
   useEffect(() => {
     if (!getStoredAccessToken()) {
@@ -221,11 +233,9 @@ function App() {
         </a>
         <p className="nav-caption">{t("WORKSPACE")}</p>
         <nav id="main-navigation" className="navigation" aria-label="Main navigation">
-          <a className="nav-link active" href="#overview" onClick={() => setMobileMenuOpen(false)}><span>▦</span> {t("Overview")}</a>
-          <a className="nav-link" href="#transactions" onClick={() => setMobileMenuOpen(false)}><span>↔</span> {t("Transactions")}</a>
-          <a className="nav-link" href="#budgets" onClick={() => setMobileMenuOpen(false)}><span>◷</span> {t("Budgets")}</a>
-          <a className="nav-link" href="#reports" onClick={() => setMobileMenuOpen(false)}><span>▥</span> {t("Reports")}</a>
-          <a className="nav-link" href="#goals" onClick={() => setMobileMenuOpen(false)}><span>◎</span> {t("Savings goals")}</a>
+          {[['overview', '▦', 'Overview'], ['transactions', '↔', 'Transactions'], ['categories', '◉', 'Categories'], ['budgets', '◷', 'Budgets'], ['reports', '▥', 'Reports'], ['goals', '◎', 'Savings goals']].map(([id, icon, label]) => (
+            <a key={id} className={"nav-link" + (activeSection === id ? " active" : "")} aria-current={activeSection === id ? "location" : undefined} href={"#" + id} onClick={() => { setActiveSection(id); setMobileMenuOpen(false); }}><span>{icon}</span> {t(label)}</a>
+          ))}
         </nav>
         <div className="sidebar-bottom">
           <div className="help-card">
@@ -296,6 +306,8 @@ function App() {
 
           <BudgetManager />
         </section>
+
+        <CategoryManager />
 
 
         <section className="panel analytics-panel">

@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from "react";
+import { useLanguage } from "./LanguageContext.jsx";
+import { toLocalDateInputValue } from "./lib/dateOnly.js";
 import {
   createTransaction,
   getCategories,
@@ -63,7 +65,10 @@ function TransactionManager({ addFormRequest = 0, onTransactionsChanged = () => 
   }, [formOpen, addFormRequest]);
 
   useEffect(() => {
-    getCategories().then((result) => setCategories(result.categories || [])).catch(() => setCategories([]));
+    const loadCategories = () => getCategories().then((result) => setCategories(result.categories || [])).catch(() => setCategories([]));
+    loadCategories();
+    window.addEventListener("expenseiq:categories-changed", loadCategories);
+    return () => window.removeEventListener("expenseiq:categories-changed", loadCategories);
   }, []);
 
   useEffect(() => {
