@@ -12,9 +12,20 @@ const databaseSsl = process.env.NODE_ENV !== "production"
     ? { rejectUnauthorized: false }
     : { rejectUnauthorized: true };
 
-const pool = process.env.DATABASE_URL
+// pg lets sslmode in the URL replace the explicit `ssl` object. Render's
+// private URL can include that option, so remove only sslmode in the explicit
+// Render mode and let the TLS object below control verification behavior.
+const databaseConnectionString = process.env.DATABASE_URL && process.env.DATABASE_SSL_MODE === "require"
+  ? (() => {
+      const url = new URL(process.env.DATABASE_URL);
+      url.searchParams.delete("sslmode");
+      return url.toString();
+    })()
+  : process.env.DATABASE_URL;
+
+const pool = databaseConnectionString
   ? new Pool({
-      connectionString: process.env.DATABASE_URL,
+      connectionString: databaseConnectionString,
       ssl: databaseSsl,
     })
   : null;
