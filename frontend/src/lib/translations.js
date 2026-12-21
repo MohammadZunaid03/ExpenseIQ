@@ -1,6 +1,7 @@
 export const translations = {
   "en": {},
   "hi": {
+    "Switch to dark mode":"à¤¡à¤¾à¤°à¥à¤• à¤®à¥‹à¤¡ à¤šà¥à¤¨à¥‡à¤‚","Switch to light mode":"à¤²à¤¾à¤‡à¤Ÿ à¤®à¥‹à¤¡ à¤šà¥à¤¨à¥‡à¤‚",
     "WORKSPACE":"कार्यस्थान","Overview":"अवलोकन","Transactions":"लेन-देन","Budgets":"बजट","Reports":"रिपोर्ट","Savings goals":"बचत लक्ष्य",
     "Make every rupee count.":"हर रुपये का सही उपयोग करें।","Small steps today build stronger financial habits tomorrow.":"आज के छोटे कदम कल बेहतर वित्तीय आदतें बनाते हैं।","Log out":"लॉग आउट",
     "PERSONAL FINANCE":"व्यक्तिगत वित्त","Your financial snapshot":"आपकी वित्तीय स्थिति","＋ Add transaction":"＋ लेन-देन जोड़ें","Good to see you,":"आपसे मिलकर अच्छा लगा,","Here’s what’s happening with your money.":"आपके पैसों का हाल यहाँ देखें।",
@@ -57,3 +58,4 @@ export const translations = {
 export function translate(language, value) {
   return translations[language]?.[value] || value;
 }
+

@@ -79,7 +79,7 @@ npm install
 npm run dev
 ~~~
 
-Open http://localhost:5176. Vite binds to loopback and fails instead of silently choosing another port.
+Open http://localhost:5173.
 
 ## Run the backend
 
@@ -88,7 +88,7 @@ In another terminal:
 ~~~bash
 cd backend
 npm install
-Copy-Item .env.example .env
+cp .env.example .env
 ~~~
 
 Set DATABASE_URL in backend/.env to your PostgreSQL connection string. Replace the example JWT_SECRET with a unique random value of at least 32 bytes. Generate one with:
@@ -104,19 +104,7 @@ npm run db:migrate
 npm run dev
 ~~~
 
-The API starts at http://localhost:5001. The development origins are paired: Vite at `http://localhost:5176`, API at `http://localhost:5001`, `CLIENT_ORIGIN=http://localhost:5176`, and `VITE_API_BASE_URL=http://localhost:5001/api`.
-
-## Deploy to Vercel and Render (free tier)
-
-The frontend is configured for Vercel in `frontend/vercel.json`. Import this repository and set the Vercel project Root Directory to `frontend`. Set the production environment variable `VITE_API_BASE_URL` to the public Render API origin followed by `/api`, for example `https://expenseiq-api.onrender.com/api`. Production builds reject a missing, non-HTTPS, localhost, or non-`/api` URL rather than silently shipping a browser bundle that calls the developer's machine.
-
-The root `render.yaml` defines a Render free Node web service and free managed PostgreSQL database in the same region. It generates `JWT_SECRET`, reads the database connection string from Render's private database resource, and asks for `CLIENT_ORIGIN` so the exact Vercel origin can be entered after Vercel assigns it. Do not use `*` for `CLIENT_ORIGIN`. The Render service runs the idempotent, transaction-wrapped migrations before starting the API; it does not drop or reset tables. A newly provisioned database is blank; no local data is copied.
-
-The Blueprint sets `DATABASE_SSL_MODE=require` only for the internal Render database connection. This keeps TLS encryption enabled while skipping certificate identity verification because Render's private PostgreSQL endpoint uses a self-signed certificate. This trades protection against a certificate-spoofing intermediary on that private connection for compatibility. Other production database connections keep strict certificate verification unless this Render-specific setting is explicitly configured. Never use this mode with a public database URL.
-
-Deployment order: provision the Render Blueprint and blank database, deploy the Vercel project with the generated Render API URL, then set Render `CLIENT_ORIGIN` to the exact Vercel production URL and redeploy the API. If Render requests the Vercel origin during Blueprint setup, use the final production domain you selected in Vercel. Keep the backend and database in the same region and use the database's private connection string reference from the Blueprint.
-
-Render's free web service sleeps after 15 minutes of inactivity and can take about a minute to wake on the next request. Free Render Postgres is limited to 1 GB, expires 30 days after creation, and has no backups; after expiry it is inaccessible and can be deleted after the grace period. This setup is suitable for a temporary demonstration, not dependable long-term production. Set a reminder to export or upgrade before the database expires. These limits are documented by [Render](https://render.com/docs/free).
+The API starts at http://localhost:5000.
 
 ## Database
 
@@ -287,20 +275,18 @@ GitHub Actions runs frontend tests/build and backend tests for pushes to main an
 
 Copy backend/.env.example to backend/.env and configure:
 
-- PORT: API server port (default: 5001)
+- PORT: API server port (default: 5000)
 - NODE_ENV: runtime environment
-- CLIENT_ORIGIN: single allowed frontend origin (development default: `http://localhost:5176`)
-- DATABASE_URL: PostgreSQL connection string. On Render, use the private internal URL.
-- DATABASE_SSL_MODE: Leave unset for strict production certificate verification. Set to `require` only for Render's private internal PostgreSQL endpoint; TLS stays enabled, but certificate verification is skipped.
+- CLIENT_ORIGIN: allowed frontend origin
+- DATABASE_URL: PostgreSQL connection string
 - JWT_SECRET: unique secret used to sign access tokens (at least 32 bytes)
 - JWT_EXPIRES_IN: token lifetime accepted by jsonwebtoken (default: 1h)
-- TRUST_PROXY_HOPS: trusted reverse proxy count (default: 0; set only when the deployment proxy topology is known)
+- TRUST_PROXY_HOPS: number of trusted reverse proxies in front of the API (default: 0; set to the hosting provider's documented hop count)
+- DATABASE_SSL_MODE: leave unset for normal certificate verification; `require` is only for the private internal Render PostgreSQL URL and keeps TLS encryption while skipping certificate identity verification for that connection
 
-For the frontend, `VITE_API_BASE_URL` defaults to `http://localhost:5001/api`. In production set it to the deployed API URL and set `CLIENT_ORIGIN` to the exact deployed frontend origin. Production PostgreSQL connections verify TLS certificates.
+For the frontend, VITE_API_BASE_URL can override the default API base URL (http://localhost:5000/api).
 
-Registration is limited to five attempts per source IP per hour, and login to ten attempts per source IP per fifteen minutes. Limits use an in-process store, so a multi-instance deployment should put a shared rate-limit store at the trusted edge or use a shared store before scaling horizontally. Behind a reverse proxy, set `TRUST_PROXY_HOPS` to the exact number of trusted proxy hops; leave it at `0` for direct local access. Production startup requires a valid `JWT_SECRET`, `DATABASE_URL`, and explicit `CLIENT_ORIGIN`.
-
-If a port is occupied, select another backend `PORT` and make `VITE_API_BASE_URL` point to it; set `CLIENT_ORIGIN` to the exact Vite origin. Do not use wildcard CORS. The default 5001/5176 pair avoids the older ExpenseIQ checkout on 5000/5173.
+The app stores the chosen light or dark theme in browser local storage. Transaction changes refresh the dashboard, reports, budgets, and transaction list from the API without a page reload. Authentication requests are rate limited at the API.
 
 Never commit real credentials or .env files.
 
@@ -325,3 +311,4 @@ Never commit real credentials or .env files.
 ## Disclaimer
 
 ExpenseIQ is a learning and portfolio project. The dashboard is not connected to a bank or payment account. Transaction records are entered manually by the signed-in user.
+

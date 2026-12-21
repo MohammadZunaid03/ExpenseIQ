@@ -54,3 +54,4 @@ test("login is rate limited after repeated credential checks", async (t) => {
   assert.equal(statuses.slice(0, 10).includes(429), false);
   assert.equal(statuses[10], 429);
 });
+

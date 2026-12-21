@@ -41,7 +41,7 @@ function formatDate(value) {
   });
 }
 
-function BudgetManager() {
+function BudgetManager({ dataRevision = 0 }) {
   const { t } = useLanguage();
   const [budgets, setBudgets] = useState([]);
   const [categories, setCategories] = useState([]);
@@ -70,15 +70,7 @@ function BudgetManager() {
 
   useEffect(() => {
     loadData();
-  }, []);
-
-  useEffect(() => {
-    const reloadCategories = () => getCategories()
-      .then((result) => setCategories((result.categories || []).filter((category) => category.type === "expense")))
-      .catch(() => setCategories([]));
-    window.addEventListener("expenseiq:categories-changed", reloadCategories);
-    return () => window.removeEventListener("expenseiq:categories-changed", reloadCategories);
-  }, []);
+  }, [dataRevision]);
 
   function openCreate() {
     setEditingId(null);
@@ -265,3 +257,4 @@ function BudgetManager() {
 }
 
 export default BudgetManager;
+

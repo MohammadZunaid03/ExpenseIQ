@@ -16,3 +16,4 @@ test("category form rejects missing or overlong names, invalid types, and malfor
     { name: "Food", type: "expense", color: "green" },
   ]) assert.equal(validateCategoryForm(form).isValid, false);
 });
+
