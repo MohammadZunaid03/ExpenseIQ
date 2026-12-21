@@ -53,6 +53,43 @@
   .transaction-add-button { padding: 10px; font-size: 10px; }
 }
 
+/* Keep controls and secondary surfaces readable when new panels are added. */
+:root[data-theme="dark"] .logout-button,
+:root[data-theme="dark"] .profile-logout,
+:root[data-theme="dark"] .category-form,
+:root[data-theme="dark"] .budget-tip,
+:root[data-theme="dark"] .savings-goal-form,
+:root[data-theme="dark"] .category-empty {
+  background: #172330;
+  border-color: var(--theme-border);
+  color: var(--theme-text);
+}
+:root[data-theme="dark"] .category-item strong,
+:root[data-theme="dark"] .category-item span,
+:root[data-theme="dark"] .category-form label,
+:root[data-theme="dark"] .category-form-heading,
+:root[data-theme="dark"] .budget-tip strong,
+:root[data-theme="dark"] .savings-goal-item,
+:root[data-theme="dark"] .auth-security-note { color: var(--theme-muted); }
+:root[data-theme="dark"] .category-form input,
+:root[data-theme="dark"] .category-form select,
+:root[data-theme="dark"] .savings-goal-form input,
+:root[data-theme="dark"] .savings-goal-form select,
+:root[data-theme="dark"] .savings-goal-form textarea {
+  background: #111b26;
+  border-color: #39495a;
+  color: var(--theme-text);
+}
+:root[data-theme="dark"] button:not(:disabled):hover,
+:root[data-theme="dark"] a:focus-visible,
+:root[data-theme="dark"] button:focus-visible,
+:root[data-theme="dark"] input:focus-visible,
+:root[data-theme="dark"] select:focus-visible,
+:root[data-theme="dark"] textarea:focus-visible {
+  outline-color: #63d5a6;
+}
+:root[data-theme="dark"] button:disabled { opacity: .55; }
+
 .budget-manager-panel { min-width: 0; }
 .budget-list { display: grid; gap: 16px; margin-top: 18px; }
 .budget-item { padding: 14px 0; border-bottom: 1px solid #edf0f3; }
@@ -222,6 +259,144 @@ body.navigation-open { overflow: hidden; }
     cursor: pointer;
   }
   .sidebar.mobile-open { z-index: 30; }
+}
+
+/* Persisted light/dark theme tokens and component surfaces. */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --theme-bg: #0c1420;
+  --theme-surface: #16212c;
+  --theme-raised: #1e2b38;
+  --theme-border: #334454;
+  --theme-text: #e5edf5;
+  --theme-muted: #a9b6c4;
+}
+
+.theme-toggle {
+  display: inline-grid;
+  place-items: center;
+  width: 38px;
+  min-width: 38px;
+  height: 36px;
+  border: 1px solid #dce4eb;
+  border-radius: 9px;
+  background: #fff;
+  color: #425166;
+  font-size: 19px;
+  cursor: pointer;
+  transition: background-color .16s ease, border-color .16s ease, color .16s ease, transform .16s ease;
+}
+.theme-toggle:hover { background: #edf6f2; border-color: #b7d9cb; color: #0f7655; }
+.theme-toggle:active { transform: scale(.96); }
+.theme-toggle:focus-visible { outline: 3px solid #15966a66; outline-offset: 2px; }
+.auth-theme-toggle { position: absolute; z-index: 3; top: 20px; right: 145px; }
+
+:root[data-theme="dark"] body,
+:root[data-theme="dark"] #root,
+:root[data-theme="dark"] .main-content,
+:root[data-theme="dark"] .auth-page {
+  background: var(--theme-bg);
+  color: var(--theme-text);
+}
+:root[data-theme="dark"] .sidebar { background: #0a111b; }
+:root[data-theme="dark"] .panel,
+:root[data-theme="dark"] .summary-card,
+:root[data-theme="dark"] .auth-form-side {
+  background: var(--theme-surface);
+  border-color: var(--theme-border);
+  color: var(--theme-text);
+}
+:root[data-theme="dark"] .transaction-form,
+:root[data-theme="dark"] .savings-contribution-form,
+:root[data-theme="dark"] .savings-contribution-history,
+:root[data-theme="dark"] .category-item,
+:root[data-theme="dark"] .budget-tip {
+  background: var(--theme-raised);
+  border-color: var(--theme-border);
+  color: var(--theme-text);
+}
+:root[data-theme="dark"] h1,
+:root[data-theme="dark"] h2,
+:root[data-theme="dark"] h3,
+:root[data-theme="dark"] h4,
+:root[data-theme="dark"] .amount,
+:root[data-theme="dark"] .summary-card strong,
+:root[data-theme="dark"] .budget-item-heading strong,
+:root[data-theme="dark"] .budget-item-numbers strong,
+:root[data-theme="dark"] .savings-goal-heading strong,
+:root[data-theme="dark"] .analytics-month > strong,
+:root[data-theme="dark"] .category-report h4,
+:root[data-theme="dark"] .category-report-row strong,
+:root[data-theme="dark"] .transaction-description strong,
+:root[data-theme="dark"] .transaction-empty strong,
+:root[data-theme="dark"] .auth-card h2 {
+  color: var(--theme-text);
+}
+:root[data-theme="dark"] p,
+:root[data-theme="dark"] .card-top,
+:root[data-theme="dark"] .change,
+:root[data-theme="dark"] .date-label,
+:root[data-theme="dark"] .transaction-state,
+:root[data-theme="dark"] .transaction-empty,
+:root[data-theme="dark"] .budget-item-heading span,
+:root[data-theme="dark"] .budget-item-numbers,
+:root[data-theme="dark"] .budget-item-footer,
+:root[data-theme="dark"] .savings-goal-heading span,
+:root[data-theme="dark"] .analytics-month,
+:root[data-theme="dark"] .category-report-row,
+:root[data-theme="dark"] .auth-subtitle,
+:root[data-theme="dark"] .auth-switch,
+:root[data-theme="dark"] .demo-note {
+  color: var(--theme-muted);
+}
+:root[data-theme="dark"] .language-picker select,
+:root[data-theme="dark"] .theme-toggle,
+:root[data-theme="dark"] .select-button,
+:root[data-theme="dark"] .secondary-button,
+:root[data-theme="dark"] .mobile-menu-toggle,
+:root[data-theme="dark"] .transaction-search input,
+:root[data-theme="dark"] .transaction-filter select,
+:root[data-theme="dark"] .transaction-form input,
+:root[data-theme="dark"] .transaction-form select,
+:root[data-theme="dark"] .transaction-form textarea,
+:root[data-theme="dark"] .savings-contribution-form input,
+:root[data-theme="dark"] .auth-field input {
+  background: #111b26;
+  border-color: var(--theme-border);
+  color: var(--theme-text);
+}
+:root[data-theme="dark"] .auth-field span,
+:root[data-theme="dark"] .transaction-form-grid label > span,
+:root[data-theme="dark"] .savings-contribution-form label > span {
+  color: #d4dee8;
+}
+:root[data-theme="dark"] input::placeholder,
+:root[data-theme="dark"] textarea::placeholder { color: #8998a8; }
+:root[data-theme="dark"] option { background: #111b26; color: var(--theme-text); }
+:root[data-theme="dark"] .transaction-notice { background: #153528; color: #9de4c6; }
+:root[data-theme="dark"] .transaction-error,
+:root[data-theme="dark"] .auth-error { background: #3a2226; color: #ffb4ad; }
+:root[data-theme="dark"] .transaction-error button { color: #ffb4ad; }
+:root[data-theme="dark"] .transaction-row-actions button,
+:root[data-theme="dark"] .budget-item-actions button { background: #263442; color: #c1cbd5; }
+:root[data-theme="dark"] .transaction-row-actions button:last-child,
+:root[data-theme="dark"] .budget-item-actions button:last-child { color: #ffb4ad; }
+:root[data-theme="dark"] .live-transaction-row,
+:root[data-theme="dark"] .transaction-row,
+:root[data-theme="dark"] .budget-item,
+:root[data-theme="dark"] .savings-goal-item,
+:root[data-theme="dark"] .category-report-row,
+:root[data-theme="dark"] .category-report,
+:root[data-theme="dark"] .analytics-month-bars,
+:root[data-theme="dark"] .savings-contribution-row { border-color: var(--theme-border); }
+:root[data-theme="dark"] .progress-track,
+:root[data-theme="dark"] .budget-progress { background: #334150; }
+:root[data-theme="dark"] .bar { background: #28493d; }
+:root[data-theme="dark"] .theme-toggle:hover { background: #263d35; border-color: #3b8066; color: #a3edcd; }
+:root[data-theme="dark"] .theme-toggle:disabled { opacity: .5; cursor: not-allowed; }
+
+@media (max-width: 480px) {
+  .auth-theme-toggle { top: 12px; right: 118px; }
 }
 :root {
   font-family: "DM Sans", sans-serif;
@@ -433,3 +608,4 @@ h2 { font: 700 18px Manrope, sans-serif; margin: 0 0 5px; }
   .budget-item-heading { align-items: flex-start; flex-direction: column; }
   .budget-item-actions { align-self: flex-end; }
 }
+
