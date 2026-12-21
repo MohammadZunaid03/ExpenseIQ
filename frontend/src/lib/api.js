@@ -1,5 +1,4 @@
-const configuredApiBaseUrl = import.meta.env.VITE_API_BASE_URL;
-const API_BASE_URL = (configuredApiBaseUrl || (import.meta.env.DEV ? "http://localhost:5001/api" : "")).replace(/\/+$/, "");
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || "http://localhost:5000/api";
 const TOKEN_KEY = "expenseiq_access_token";
 
 export function getStoredAccessToken() {
@@ -162,3 +161,4 @@ export function createSavingsContribution(goalId, details) {
 export function getCategorySpending() {
   return request("/overview/category-spending");
 }
+
