@@ -48,3 +48,4 @@ export async function closeDatabasePool() {
     await pool.end();
   }
 }
+
