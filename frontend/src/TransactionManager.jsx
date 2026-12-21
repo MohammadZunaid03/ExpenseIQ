@@ -36,7 +36,7 @@ function formatDate(value) {
   });
 }
 
-function TransactionManager({ addFormRequest = 0, onTransactionsChanged = () => {} }) {
+function TransactionManager({ addFormRequest = 0, dataRevision = 0, onTransactionsChanged = () => {} }) {
   const { t } = useLanguage();
   const [transactions, setTransactions] = useState([]);
   const [categories, setCategories] = useState([]);
@@ -52,7 +52,6 @@ function TransactionManager({ addFormRequest = 0, onTransactionsChanged = () => 
   const [formError, setFormError] = useState("");
   const [saving, setSaving] = useState(false);
   const [deletingId, setDeletingId] = useState(null);
-  const [refreshVersion, setRefreshVersion] = useState(0);
   const transactionFormRef = useRef(null);
 
   useEffect(() => {
@@ -67,9 +66,7 @@ function TransactionManager({ addFormRequest = 0, onTransactionsChanged = () => 
   useEffect(() => {
     const loadCategories = () => getCategories().then((result) => setCategories(result.categories || [])).catch(() => setCategories([]));
     loadCategories();
-    window.addEventListener("expenseiq:categories-changed", loadCategories);
-    return () => window.removeEventListener("expenseiq:categories-changed", loadCategories);
-  }, []);
+  }, [dataRevision]);
 
   useEffect(() => {
     let cancelled = false;
@@ -93,7 +90,7 @@ function TransactionManager({ addFormRequest = 0, onTransactionsChanged = () => 
     return () => {
       cancelled = true;
     };
-  }, [filter, search, refreshVersion]);
+  }, [filter, search, dataRevision]);
 
   function openCreateForm() {
     setEditingId(null);
@@ -155,7 +152,6 @@ function TransactionManager({ addFormRequest = 0, onTransactionsChanged = () => 
       setFormOpen(false);
       setEditingId(null);
       setForm(emptyForm());
-      setRefreshVersion((value) => value + 1);
       onTransactionsChanged();
     } catch (error) {
       setFormError(error.message || "Could not save this transaction.");
@@ -174,7 +170,6 @@ function TransactionManager({ addFormRequest = 0, onTransactionsChanged = () => 
     try {
       await deleteTransaction(transaction.id);
       setNotice("Transaction deleted.");
-      setRefreshVersion((value) => value + 1);
       onTransactionsChanged();
     } catch (error) {
       setLoadError(error.message || "Could not delete this transaction.");
@@ -394,3 +389,4 @@ function TransactionManager({ addFormRequest = 0, onTransactionsChanged = () => 
 }
 
 export default TransactionManager;
+
