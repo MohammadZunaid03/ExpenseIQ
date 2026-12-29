@@ -55,3 +55,34 @@ The staging API remains blocked by the last observed PostgreSQL migration authen
 The manual staging deploy of `51919117f6e827c1a757e0a097f2bbf6ad0d10a9` failed during migration with PostgreSQL password authentication rejected. The Render staging variable list showed `DATABASE_URL` and did not show `MONGODB_URI`. No values were viewed. The three public health requests timed out after 15 seconds each, so API, PostgreSQL and MongoDB health could not be confirmed.
 
 The [CI rerun](https://github.com/MohammadZunaid03/ExpenseIQ/actions/runs/52523997091) succeeded. Fresh local runs passed 79 backend tests, 42 frontend tests and the frontend production build. All tests passed without skips. Live CRUD, activity pagination and isolation, CSV download, and MongoDB outage/recovery were not executed because the staging API did not deploy. No production deployment or merge was performed.
+
+## Autonomous staging recovery audit (2026-12-29)
+
+- **Code fixes pushed (`8407ec0efc493a4b97af7940583bb98cbfc56e6d`):**
+  - Loaded `dotenv/config` before PostgreSQL pool initialization (`backend/src/config/database.js`) and moved `dotenv/config` to line 1 of `backend/src/server.js`.
+  - Sanitized invalid `DATABASE_URL` errors and redacted PostgreSQL URIs while logging `{ name, code, message }` in `backend/src/db/migrate.js`.
+  - Guarded `validateRegistration` against null/non-object payloads, fixed the undefined `setRefreshVersion` crash on the TransactionManager Retry button, localized delete labels, guarded `ActivityHistory` `result?.events?.length`, and aligned `frontend/.env.example` to port `5000`.
+  - Added regression tests (`backend/tests/databaseEnvironment.test.js` and `backend/tests/validateRegistration.test.js`).
+  - Local verification passed: **82/82 backend tests**, **42/42 frontend tests**, frontend production build with the staging API URL.
+  - [GitHub Actions CI run #158](https://github.com/MohammadZunaid03/ExpenseIQ/actions/runs/52546767167) passed on `8407ec0`.
+- **PostgreSQL root cause diagnosis (`expenseiq-staging-api` / `srv-dckbdv2fngtc738bb090`):**
+  - Structural boolean checks confirmed the existing Render `DATABASE_URL` is well-formed (`postgresql://`, no `psql` prefix, no quotes/whitespace, `ep-snowy-boat-borc381v-pooler`, `/neondb`, `neondb_owner`, query params `sslmode` and `channel_binding`).
+  - Neon staging (`gentle-wind-78397831`, AWS US East 2, PostgreSQL 18) already contains all 7 expected tables (`users`, `categories`, `transactions`, `budgets`, `savings_goals`, `savings_goal_contributions`, `schema_migrations`).
+  - Role `neondb_owner` was created `2026-12-21 10:45 AM GMT+5:30` and last updated `2026-12-22 11:46 AM GMT+5:30`, consistent with a stale password in Render staging causing `password authentication failed for user 'neondb_owner'`.
+  - No native Neon-to-Render secret-sync integration exists in Neon's Integrations catalog (Render is docs-only).
+- **Non-secret staging updates completed on Render `expenseiq-staging-api`:**
+  - Updated `CLIENT_ORIGIN` to `https://expense-iq-git-fix-mongodb-release-readiness-zunaid-s-projects1.vercel.app` (replacing the stale `codex-app-audit-dark-mode` preview URL).
+  - Added `TRUST_PROXY_HOPS=1`.
+  - Set Health Check Path to `/api/health` (which triggered `dep-dcpsdlqvcj2c73ck4emg` on `036e8c3`; failed in 7s with the same stale-password error, as expected).
+  - No further deploys were triggered against the unchanged invalid `DATABASE_URL`.
+- **MongoDB Atlas staging (`expenseiq-staging`, AWS `ap-south-1`, Free / MongoDB 8.0.40, Active):**
+  - Added Render staging's exact Oregon outbound IP CIDRs (`74.220.48.0/24` and `74.220.56.0/24`) to Atlas **Network Access**; both entries show **Active** alongside the pre-existing `139.5.197.148/32`. `0.0.0.0/0` was **not** enabled.
+  - Database Access currently has `corecompile03_db_user` with `atlasAdmin@admin`; a least-privilege `readWrite` user scoped to `expenseiq_staging` is recommended.
+  - Atlas's default Drivers URI omits the database name path; include `/expenseiq_staging` when configuring `MONGODB_URI`.
+  - Only `sample_mflix` (~153 MB / 28% of 512 MB) exists in Browse Collections; no ExpenseIQ database exists yet.
+- **Unauthenticated Vercel preview QA (`8nyML2ZQJ` @ `036e8c3`):**
+  - Both `expense-5k5c37lb7-zunaid-s-projects1.vercel.app` and `expense-iq-git-fix-mongodb-release-readiness-zunaid-s-projects1.vercel.app` passed desktop (`1366×768`) and mobile (`390×844`) sign-in load, zero horizontal overflow, Hindi/English toggle, dark mode reload persistence, registration form navigation, and zero app console errors.
+- **Remaining blockers (requiring secret entry outside agent clipboard/chat):**
+  - Entering the current Neon staging `DATABASE_URL` (direct host `ep-snowy-boat-borc381v.c-11.us-east-2.aws.neon.tech`, pooling OFF) and Atlas staging `MONGODB_URI` (including `/expenseiq_staging`) into Render staging `expenseiq-staging-api` and triggering **Save, rebuild, and deploy**.
+  - Live `/api/health/database`, `/api/health/activity`, auth, CRUD, report CSV, activity pagination/isolation, MongoDB outage/recovery, and authenticated desktop/mobile browser testing remain blocked until that deploy succeeds.
+  - Production services (`expenseiq-api`, `expenseiq-postgres`, production Vercel) were completely untouched. PR #5 remains draft and unmerged.
