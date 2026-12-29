@@ -43,3 +43,9 @@ Live event creation, retrieval, pagination, user isolation, MongoDB outage/recov
 ## Report export follow-up
 
 The frontend now fetches current analytics and category names when exporting. A failed or incomplete response prevents a misleading partial CSV. Three new tests cover fresh data, request failures and incomplete responses. The 42-test frontend suite and production build passed locally. CI for this follow-up is recorded separately on PR #5.
+
+## Release review follow-up
+
+Commit `37a32e130aba5140ab7d751542ee91f51dde2c19` passed [GitHub Actions](https://github.com/MohammadZunaid03/ExpenseIQ/actions/runs/52523690323). Its [Vercel preview](https://expense-fxpkdlcob-zunaid-s-projects1.vercel.app) loaded the sign-in screen at 1366 × 768 and 390 × 844 without horizontal overflow. Dark mode persisted after refresh, the language selector switched to Hindi and back, and registration navigation opened the form. No console errors or warnings were captured on the sign-in screen.
+
+The staging API remains blocked by the last observed PostgreSQL migration authentication failure. Authenticated workflows, live database operations, CSV download and MongoDB failure/recovery remain unverified. The preview shell does not establish API connectivity. PR #5 remains a draft and must not merge while these checks are pending.

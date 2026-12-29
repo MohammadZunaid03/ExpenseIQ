@@ -47,7 +47,7 @@ The Vercel project uses `frontend` as its root, `npm ci` to install and `npm run
 
 The separate Render staging web service uses `backend` as its root. Install with `npm ci`, apply the existing migrations against the isolated staging PostgreSQL database, and start with `npm start`. Configure `DATABASE_URL`, `MONGODB_URI`, `CLIENT_ORIGIN`, `JWT_SECRET` and `NODE_ENV` privately in that staging service. Check `/api/health`, `/api/health/database` and `/api/health/activity` after deployment. The root `render.yaml` describes the existing Render blueprint and should not be applied to staging without reviewing its resource names and database bindings.
 
-The [latest verified preview](https://expense-6vwlk6c4o-zunaid-s-projects1.vercel.app) loaded its sign-in screen. Staging API deployment remains blocked at PostgreSQL authentication, so full browser workflows and live MongoDB integration have not passed. See the [test report](MONGODB_TEST_REPORT.md) for results.
+The [verified preview](https://expense-fxpkdlcob-zunaid-s-projects1.vercel.app) for commit `37a32e1` loaded its sign-in screen at desktop and mobile widths. Theme persistence, language switching and registration navigation were checked. Staging API deployment remains blocked at PostgreSQL authentication, so full browser workflows and live MongoDB integration have not passed. See the [test report](MONGODB_TEST_REPORT.md) for results.
 
 ## Repository structure
 
