@@ -14,7 +14,7 @@
 
 ### Staging verification in progress
 
-An Atlas Free deployment was created in a dedicated ExpenseIQ staging project. The [Render staging API](https://expenseiq-staging-api.onrender.com) was switched to the release-readiness branch, but its build failed at PostgreSQL authentication during migration. The staging database credential needs correction and the Atlas URI still needs private entry. The [Vercel preview](https://expense-gn27rqlwn-zunaid-s-projects1.vercel.app) rendered its sign-in screen and retained the dark theme on refresh at mobile width. Authenticated workflows and live database integration remain unverified. See [the test report](MONGODB_TEST_REPORT.md). Production release is not ready.
+An Atlas Free deployment was created in a dedicated ExpenseIQ staging project. The latest [Render staging API](https://expenseiq-staging-api.onrender.com) redeploy failed at PostgreSQL migration authentication. `MONGODB_URI` was not listed among the service's saved variables. The [Vercel preview](https://expense-gn27rqlwn-zunaid-s-projects1.vercel.app) rendered its sign-in screen and retained the dark theme on refresh at mobile width. Authenticated workflows and live database integration remain unverified. See [the test report](MONGODB_TEST_REPORT.md). Production release is not ready.
 
 ## Technology stack
 

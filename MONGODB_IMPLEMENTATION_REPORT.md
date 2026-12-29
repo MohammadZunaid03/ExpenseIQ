@@ -8,6 +8,8 @@ The current repository uses PostgreSQL through `pg` and SQL migrations, and the 
 
 An Atlas Free staging deployment was created and the Render staging service was pointed at the release-readiness branch. Its build failed during PostgreSQL authentication. The Vercel preview sign-in screen loaded, including persistent dark mode. Live activity writes and authenticated workflows remain unverified.
 
+The latest manual redeploy failed at the same PostgreSQL authentication step. The staging service did not list `MONGODB_URI` among its saved variables. Fresh local regression suites and the frontend build passed. No application code changes were made for this attempt.
+
 The file list below describes the original PR #4 implementation.
 
 ## Architecture

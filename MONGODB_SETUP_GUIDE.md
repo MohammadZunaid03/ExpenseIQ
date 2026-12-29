@@ -8,6 +8,8 @@ The [staging API](https://expenseiq-staging-api.onrender.com) and [preview](http
 
 For the next staging attempt, enter the current isolated Neon staging connection string as `DATABASE_URL` and the Atlas staging connection string as `MONGODB_URI` directly in the Render staging environment editor. Complete any credential creation and entry yourself. Save and rebuild only the staging service. Confirm the staging frontend origin matches the staging API configuration before testing browser workflows. Never share either URI in chat.
 
+The latest manual redeploy still failed with PostgreSQL password authentication rejected. `MONGODB_URI` was not listed in the service's saved variables. Check that both entries are saved on `expenseiq-staging-api`, then rebuild and inspect the deployment result before testing the health endpoints.
+
 Use a dedicated Atlas Free deployment and a separate staging database name if the free option is available in your account. Confirm the deployment is free before creating it. Configure the Atlas URI privately as `MONGODB_URI` in the isolated staging API service. Keep the existing `DATABASE_URL` pointed only at isolated staging PostgreSQL. Do not copy either URI into source files or reports.
 
 After staging configuration, check `/api/health/database` and `/api/health/activity` on the staging API. Use a separately configured frontend preview that points to that API. Verify both themes, financial workflows and activity pagination with synthetic accounts. Check financial operations with MongoDB unavailable in staging only, then restore the staging configuration. Record the actual staging URLs and results in the test report.

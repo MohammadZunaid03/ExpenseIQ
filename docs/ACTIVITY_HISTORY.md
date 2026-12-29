@@ -8,6 +8,8 @@ The MongoDB connection module loads the local environment before reading `MONGOD
 
 The staging Atlas Free deployment has been created. The staging API build failed during PostgreSQL authentication, and the Atlas URI has not yet been configured in the staging service. See the [staging test report](../MONGODB_TEST_REPORT.md) for the preview URL and pending checks.
 
+The latest manual staging redeploy also failed during PostgreSQL authentication. The service's saved variable list did not show `MONGODB_URI`. Live event and recovery checks remain pending.
+
 PostgreSQL remains the source of truth for users, transactions, categories, budgets, savings goals and contributions. All calculations and reports continue to use PostgreSQL.
 
 ```text

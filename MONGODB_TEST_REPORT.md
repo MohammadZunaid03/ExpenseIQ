@@ -31,3 +31,11 @@ Remaining work requires an isolated PostgreSQL database and a dedicated Atlas st
 - Preview [https://expense-gn27rqlwn-zunaid-s-projects1.vercel.app](https://expense-gn27rqlwn-zunaid-s-projects1.vercel.app) loaded the sign-in screen at desktop and mobile sizes. The mobile dark theme survived refresh. No authenticated data flows were tested.
 - Atlas Free was created in a dedicated project. The application connection, real event writes, outage/recovery and pagination remain unverified.
 - No production configuration or data was changed. Release readiness remains **not approved**.
+
+## Latest staging attempt
+
+The manual Render staging redeploy of `aec5ee6` failed during the PostgreSQL migration with a password authentication error. `DATABASE_URL` was listed in the staging service variables, while `MONGODB_URI` was not listed there. Values were not viewed. The public API health request remained on Render's loading page during verification, so neither database health endpoint could be confirmed.
+
+The fresh local regression run passed 79 backend and 39 frontend tests with zero failures or skips. The frontend production build passed with the staging API URL. [PR CI run](https://github.com/MohammadZunaid03/ExpenseIQ/actions/runs/52521108826) completed successfully. These automated tests use mocked databases.
+
+Live event creation, retrieval, pagination, user isolation, MongoDB outage/recovery and authenticated browser workflows remain unexecuted. No production release is ready. [PR #5](https://github.com/MohammadZunaid03/ExpenseIQ/pull/5) remains a draft.
