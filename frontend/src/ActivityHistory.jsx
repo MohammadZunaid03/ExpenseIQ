@@ -44,8 +44,8 @@ export default function ActivityHistory({ revision = 0, active }) {
       </div>
       {status === "loading" && <p role="status">{t("Loading…")}</p>}
       {status === "error" && <p className="transaction-error" role="alert">{t("Activity history is temporarily unavailable.")}</p>}
-      {status === "ready" && !result?.events.length && <p className="transaction-state">{t("No activity recorded yet.")}</p>}
-      {status === "ready" && result?.events.length > 0 && (
+      {status === "ready" && !result?.events?.length && <p className="transaction-state">{t("No activity recorded yet.")}</p>}
+      {status === "ready" && result?.events?.length > 0 && (
         <ul className="activity-list">
           {result.events.map((event) => (
             <li key={event._id}>

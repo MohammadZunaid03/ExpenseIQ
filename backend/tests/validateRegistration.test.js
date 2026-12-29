@@ -53,3 +53,11 @@ test("rejects passwords exceeding bcrypt's 72-byte limit", () => {
 
   assert.ok(result.errors.password);
 });
+
+test("returns field errors instead of throwing for null or non-object payloads", () => {
+  const result = validateRegistration(null);
+  assert.equal(result.isValid, false);
+  assert.ok(result.errors.fullName);
+  assert.ok(result.errors.email);
+  assert.ok(result.errors.password);
+});

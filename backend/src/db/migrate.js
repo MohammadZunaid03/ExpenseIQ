@@ -60,10 +60,19 @@ async function runMigrations() {
   }
 }
 
+function sanitizeMigrationErrorMessage(message) {
+  if (typeof message !== "string" || !message) return "Migration failed.";
+  return message.replace(/postgres(?:ql)?:\/\/\S+/gi, "[redacted-database-url]");
+}
+
 try {
   await runMigrations();
 } catch (error) {
-  console.error("Database migration failed:", error.message);
+  console.error("Database migration failed:", {
+    name: error?.name || "Error",
+    code: error?.code || "UNKNOWN",
+    message: sanitizeMigrationErrorMessage(error?.message),
+  });
   process.exitCode = 1;
 } finally {
   await closeDatabasePool();
