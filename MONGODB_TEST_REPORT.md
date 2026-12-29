@@ -112,3 +112,39 @@ After staging secrets were updated and `dep-dcpttgtckfvc73csi440` succeeded on `
 - **Hosted Vercel preview authenticated flow:** `https://expense-iq-git-fix-mongodb-release-readiness-zunaid-s-projects1.vercel.app` is behind Vercel SSO Deployment Protection (302), so authenticated browser QA ran the same bundled branch frontend against the live staging API via a local `/api` proxy.
 - **Live Render staging MongoDB outage toggle:** Not performed directly on the hosted staging service because modifying `MONGODB_URI` requires manual secret entry in Render; outage/recovery was verified with a real `MongoClient` against an unreachable local endpoint.
 - Production services (`expenseiq-api`, `expenseiq-postgres`, `expense-iq-kappa.vercel.app`) were untouched. PR #5 remains draft and unmerged.
+
+## Final least-privilege staging verification (2026-12-29, deploy `dep-dcpvdsuk1f9s738145ag`, commit `eaf4606`)
+
+### Root cause & fix for least-privilege Atlas user failure
+
+- Switching Render staging `MONGODB_URI` from `corecompile03_db_user` (`atlasAdmin@admin`) to least-privilege `expenseiq_staging_app` initially produced a false-positive `200 OK` on `/api/health/activity` (from `ping: 1`) while `GET /api/activity` returned `503`.
+- Commit `eaf4606` updated `backend/src/config/mongodb.js` to verify actual `activity_history` read access in `health()`, trim `MONGODB_URI`, support optional `MONGODB_DB_NAME`, and log credential-free `{ stage, name, code, codeName }` diagnostics.
+- Live Render logs then pinpointed `MongoServerError { code: 8000, codeName: "AtlasError" }` on both `health` and `activity_index_failed`.
+- Atlas inspection revealed the `expenseiq_staging_app` Specific Privilege had the literal string `"Leave blank"` entered in the Collection field (`readWrite@expenseiq_staging.Leave blank`).
+- With explicit approval, the Collection field was cleared to `""` so the role became `readWrite@expenseiq_staging` (no password or `MONGODB_URI` change, no redeploy required, `corecompile03_db_user` left intact).
+
+### Final verified results
+
+| Check | Result |
+| --- | --- |
+| `GET /api/health` | **PASS** — HTTP 200, `environment: "staging"` |
+| `GET /api/health/database` | **PASS** — HTTP 200, `{ configured: true, connected: true }` |
+| `GET /api/health/activity` (real `findOne` read check) | **PASS** — HTTP 200, `{ configured: true, connected: true }` |
+| Live staging integration suite (against `expenseiq_staging_app`) | **43 passed, 0 failed** — CORS, 401 on 9 protected routes, auth, PostgreSQL CRUD/math/isolation, reports/CSV, all 12 MongoDB `entity.action` types, pagination (`p1=5`, `p2=5`, `overlap=0`, `desc=true`), invalid pagination 400, zero sensitive fields/`userId`, user isolation (`leaked_from_A=0`), cleanup verified (`0` residuals) |
+| Authenticated desktop (`1366×768`) & mobile (`390×844`) Chrome QA | **20 passed, 0 failed** (0 console errors, 0 failed network requests, zero horizontal overflow; dark-mode contrast fix verified visually) |
+| MongoDB outage & recovery test (real `MongoClient` against closed port) | **5 passed, 0 failed** |
+| Backend `npm test` | **86 passed, 0 failed, 0 skipped** |
+| Frontend `npm test` | **43 passed, 0 failed, 0 skipped** |
+| Frontend production build (staging HTTPS API URL) | **PASS** |
+| `npm audit --omit=dev` (backend & frontend) | **0 vulnerabilities** (backend: 0, frontend: 0) |
+| GitHub Actions CI #161 (`eaf4606`) | **PASS** (`Validate project` + `Vercel Preview Comments`) |
+
+### Production release checklist (pending separate explicit approval)
+
+- Keep `NODE_ENV=production` on production `expenseiq-api` (required for PostgreSQL TLS & env guards) and set `APP_ENV=production` and `TRUST_PROXY_HOPS=1`.
+- Provision a **separate production** MongoDB Atlas cluster/database (e.g. `expenseiq_production`) with a least-privilege `readWrite@expenseiq_production` user (**leave Collection field completely empty**), strict Render outbound IP allowlist (no `0.0.0.0/0`), and set `MONGODB_URI` + `MONGODB_DB_NAME=expenseiq_production` privately on `expenseiq-api`.
+- Verify `DATABASE_URL` points exclusively to production PostgreSQL and confirm migrations (`001_initial_schema`, `002_savings_goal_contributions`) are idempotent (`CREATE TABLE/INDEX IF NOT EXISTS`).
+- **Rollback plan:** If MongoDB fails in production, clearing `MONGODB_URI` disables optional activity history cleanly with zero impact on PostgreSQL financial records; if an API deploy fails, roll back to the previous Render deploy commit (`a32b2fa`).
+- **Post-fix Render staging logs (`after 18:25Z`):** **0** occurrences of `mongodb_operation_failed`, `activity_index_failed`, `activity_write_failed`, `activity_initialization_failed`, or `ExpenseIQ API error`.
+- **Stray Render env key finding:** `expenseiq-staging-api` contains an unused env var key literally named `expenseiq_staging_app` holding a duplicate `mongodb+srv://` URI (`startsWithMongodb: true`). Recommend removing the stray key and rotating the `expenseiq_staging_app` password in Atlas + `MONGODB_URI` in Render staging as a precaution (never print secrets).
+- **Approval boundary:** PR #5 remains **open, draft, and unmerged**; production (`expenseiq-api`, `expenseiq-postgres`, `expense-iq-kappa.vercel.app`) and `corecompile03_db_user` remain untouched.
