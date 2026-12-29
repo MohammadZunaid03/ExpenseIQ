@@ -49,3 +49,9 @@ The frontend now fetches current analytics and category names when exporting. A 
 Commit `37a32e130aba5140ab7d751542ee91f51dde2c19` passed [GitHub Actions](https://github.com/MohammadZunaid03/ExpenseIQ/actions/runs/52523690323). Its [Vercel preview](https://expense-fxpkdlcob-zunaid-s-projects1.vercel.app) loaded the sign-in screen at 1366 × 768 and 390 × 844 without horizontal overflow. Dark mode persisted after refresh, the language selector switched to Hindi and back, and registration navigation opened the form. No console errors or warnings were captured on the sign-in screen.
 
 The staging API remains blocked by the last observed PostgreSQL migration authentication failure. Authenticated workflows, live database operations, CSV download and MongoDB failure/recovery remain unverified. The preview shell does not establish API connectivity. PR #5 remains a draft and must not merge while these checks are pending.
+
+## Latest staging redeploy
+
+The manual staging deploy of `51919117f6e827c1a757e0a097f2bbf6ad0d10a9` failed during migration with PostgreSQL password authentication rejected. The Render staging variable list showed `DATABASE_URL` and did not show `MONGODB_URI`. No values were viewed. The three public health requests timed out after 15 seconds each, so API, PostgreSQL and MongoDB health could not be confirmed.
+
+The [CI rerun](https://github.com/MohammadZunaid03/ExpenseIQ/actions/runs/52523997091) succeeded. Fresh local runs passed 79 backend tests, 42 frontend tests and the frontend production build. All tests passed without skips. Live CRUD, activity pagination and isolation, CSV download, and MongoDB outage/recovery were not executed because the staging API did not deploy. No production deployment or merge was performed.

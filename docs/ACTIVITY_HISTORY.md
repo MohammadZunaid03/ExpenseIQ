@@ -10,6 +10,8 @@ The staging Atlas Free deployment has been created. The staging API build failed
 
 The latest manual staging redeploy also failed during PostgreSQL authentication. The service's saved variable list did not show `MONGODB_URI`. Live event and recovery checks remain pending.
 
+The subsequent redeploy at `5191911` failed at the same migration step. The three public health requests timed out. No live activity event, pagination or outage/recovery checks were completed.
+
 PostgreSQL remains the source of truth for users, transactions, categories, budgets, savings goals and contributions. All calculations and reports continue to use PostgreSQL.
 
 ```text

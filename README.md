@@ -49,6 +49,8 @@ The separate Render staging web service uses `backend` as its root. Install with
 
 The [verified preview](https://expense-fxpkdlcob-zunaid-s-projects1.vercel.app) for commit `37a32e1` loaded its sign-in screen at desktop and mobile widths. Theme persistence, language switching and registration navigation were checked. Staging API deployment remains blocked at PostgreSQL authentication, so full browser workflows and live MongoDB integration have not passed. See the [test report](MONGODB_TEST_REPORT.md) for results.
 
+The latest staging redeploy at `5191911` again failed PostgreSQL password authentication during migration. `MONGODB_URI` was not listed in the staging service variables. The CI rerun passed, as did 79 backend and 42 frontend tests and the frontend build. Live staging verification remains pending and PR #5 must stay unmerged.
+
 ## Repository structure
 
 ~~~text

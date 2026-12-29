@@ -12,6 +12,8 @@ The latest manual redeploy failed at the same PostgreSQL authentication step. Th
 
 The subsequent release-readiness follow-up refreshes analytics and category names during CSV preparation and reports incomplete responses. `frontend/src/lib/prepareReport.js` and `frontend/tests/prepareReport.test.js` contain the preparation logic and regression tests. The frontend suite now has 42 passing tests. Live staging verification remains blocked.
 
+The latest staging redeploy failed during PostgreSQL authentication. `MONGODB_URI` was not present in the displayed service-variable list. The CI rerun and local regression suites passed. No live database integration or production release was verified.
+
 The file list below describes the original PR #4 implementation.
 
 ## Architecture

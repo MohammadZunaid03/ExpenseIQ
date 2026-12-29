@@ -10,6 +10,8 @@ For the next staging attempt, enter the current isolated Neon staging connection
 
 The latest manual redeploy still failed with PostgreSQL password authentication rejected. `MONGODB_URI` was not listed in the service's saved variables. Check that both entries are saved on `expenseiq-staging-api`, then rebuild and inspect the deployment result before testing the health endpoints.
 
+The subsequent deploy of `5191911` produced the same PostgreSQL authentication failure. The service variable list still did not display `MONGODB_URI`. Confirm the saved entries on the staging service before retrying. Credential values were not inspected.
+
 Use a dedicated Atlas Free deployment and a separate staging database name if the free option is available in your account. Confirm the deployment is free before creating it. Configure the Atlas URI privately as `MONGODB_URI` in the isolated staging API service. Keep the existing `DATABASE_URL` pointed only at isolated staging PostgreSQL. Do not copy either URI into source files or reports.
 
 After staging configuration, check `/api/health/database` and `/api/health/activity` on the staging API. Use a separately configured frontend preview that points to that API. Verify both themes, financial workflows and activity pagination with synthetic accounts. Check financial operations with MongoDB unavailable in staging only, then restore the staging configuration. Record the actual staging URLs and results in the test report.
