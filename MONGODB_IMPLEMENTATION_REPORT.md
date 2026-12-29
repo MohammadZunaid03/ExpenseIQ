@@ -1,0 +1,52 @@
+# MongoDB implementation report
+
+## Architecture
+
+PostgreSQL remains authoritative for all financial data. The official MongoDB driver provides a pooled, optional store for financial activity history. Successful PostgreSQL mutations schedule best-effort writes. No authentication events are recorded. See docs/ACTIVITY_HISTORY.md for the schema, indexes, API and limitations.
+
+## Changes
+
+- backend/package.json and package-lock.json add the MongoDB driver.
+- backend/src/config/mongodb.js manages the shared connection and health.
+- backend/src/services/activityHistory.js creates events, indexes and paginated queries.
+- backend/src/routes/activityHistory.js adds the user-scoped history endpoint.
+- Existing financial routes record successful changes, and app.js and server.js manage the new service.
+- frontend/src/ActivityHistory.jsx and activity.css add the history view. App, API, navigation translations, budget and savings components, and main.jsx connect it to the interface.
+- backend/.env.example, README.md and docs/ACTIVITY_HISTORY.md document configuration.
+- backend/tests/activityHistory.test.js covers the optional store and history behavior.
+
+## Limitations
+
+History writes can be lost during outages or shutdown. No production configuration, deployment, database migration or backfill is performed. Live MongoDB integration requires an isolated URI.
+
+## Complete file list
+
+- MONGODB_IMPLEMENTATION_REPORT.md
+- MONGODB_SETUP_GUIDE.md
+- MONGODB_TEST_REPORT.md
+- README.md
+- backend/.env.example
+- backend/package-lock.json
+- backend/package.json
+- backend/src/app.js
+- backend/src/config/mongodb.js
+- backend/src/routes/activityHistory.js
+- backend/src/routes/budgets.js
+- backend/src/routes/categories.js
+- backend/src/routes/savingsGoals.js
+- backend/src/routes/transactions.js
+- backend/src/server.js
+- backend/src/services/activityHistory.js
+- backend/tests/activityHistory.test.js
+- backend/tests/activityRoutes.test.js
+- docs/ACTIVITY_HISTORY.md
+- frontend/src/ActivityHistory.jsx
+- frontend/src/App.jsx
+- frontend/src/BudgetManager.jsx
+- frontend/src/SavingsGoals.jsx
+- frontend/src/activity.css
+- frontend/src/lib/api.js
+- frontend/src/lib/translations.js
+- frontend/src/main.jsx
+- frontend/tests/activityHistory.test.js
+- frontend/vercel.json

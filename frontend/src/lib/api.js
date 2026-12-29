@@ -162,3 +162,7 @@ export function getCategorySpending() {
   return request("/overview/category-spending");
 }
 
+
+export function getActivityHistory(page = 1, limit = 20) {
+  return request("/activity?" + new URLSearchParams({ page: String(page), limit: String(limit) }));
+}

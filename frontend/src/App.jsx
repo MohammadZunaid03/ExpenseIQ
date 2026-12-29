@@ -1,3 +1,4 @@
+import ActivityHistory from "./ActivityHistory.jsx";
 import { useEffect, useState } from "react";
 import AuthScreen from "./AuthScreen.jsx";
 import { useLanguage } from "./LanguageContext.jsx";
@@ -47,6 +48,7 @@ function App() {
   const [weeklySpending, setWeeklySpending] = useState([]);
   const [weeklySpendingError, setWeeklySpendingError] = useState("");
   const [dataRevision, setDataRevision] = useState(0);
+  const [activityRevision, setActivityRevision] = useState(0);
   const [analytics, setAnalytics] = useState({ categories: [], months: [] });
   const [analyticsError, setAnalyticsError] = useState("");
   const [exportingReports, setExportingReports] = useState(false);
@@ -247,7 +249,7 @@ function App() {
         </a>
         <p className="nav-caption">{t("WORKSPACE")}</p>
         <nav id="main-navigation" className="navigation" aria-label="Main navigation">
-          {[['overview', '▦', 'Overview'], ['transactions', '↔', 'Transactions'], ['categories', '◉', 'Categories'], ['budgets', '◷', 'Budgets'], ['reports', '▥', 'Reports'], ['goals', '◎', 'Savings goals']].map(([id, icon, label]) => (
+          {[['overview', '▦', 'Overview'], ['transactions', '↔', 'Transactions'], ['categories', '◉', 'Categories'], ['budgets', '◷', 'Budgets'], ['reports', '▥', 'Reports'], ['goals', '◎', 'Savings goals'], ['activity', '◴', 'Activity History']].map(([id, icon, label]) => (
             <a key={id} className={"nav-link" + (activeSection === id ? " active" : "")} aria-current={activeSection === id ? "location" : undefined} href={"#" + id} onClick={() => { setActiveSection(id); setMobileMenuOpen(false); }}><span>{icon}</span> {t(label)}</a>
           ))}
         </nav>
@@ -319,7 +321,7 @@ function App() {
             </div>
           </article>
 
-          <BudgetManager dataRevision={dataRevision} />
+          <BudgetManager dataRevision={dataRevision} onActivityChanged={() => setActivityRevision((n) => n + 1)} />
         </section>
 
         <CategoryManager dataRevision={dataRevision} onDataChanged={handleDataChanged} />
@@ -359,8 +361,9 @@ function App() {
             )) : <p className="transaction-state">{t("No expense categories recorded this month yet.")}</p>}
           </div>
         </section>
-        <SavingsGoals />
+        <SavingsGoals onActivityChanged={() => setActivityRevision((n) => n + 1)} />
         <TransactionManager addFormRequest={transactionFormRequest} dataRevision={dataRevision} onTransactionsChanged={handleDataChanged} />
+        <ActivityHistory active={activeSection === "activity"} revision={dataRevision + activityRevision} />
         <p className="demo-note">{overviewError ? t(overviewError) + " " + t("Use the transactions section to review your saved records.") : t("Balance, monthly totals and weekly spending are calculated from your saved transactions.")}</p>
       </main>
     </div>

@@ -1,6 +1,7 @@
 export const translations = {
   "en": {},
   "hi": {
+    "Activity History":"गतिविधि इतिहास","Recent changes to your financial records":"आपके वित्तीय रिकॉर्ड में हाल के बदलाव","Refresh":"फिर लोड करें","Activity history is temporarily unavailable.":"गतिविधि इतिहास अभी उपलब्ध नहीं है।","No activity recorded yet.":"अभी कोई गतिविधि दर्ज नहीं है।","Transaction":"लेन-देन","Category":"श्रेणी","Budget":"बजट","Savings goal":"बचत लक्ष्य","Created":"बनाया गया","Updated":"बदला गया","Deleted":"हटाया गया","Previous":"पिछला","Next":"अगला","Page":"पृष्ठ",
     "Switch to dark mode":"à¤¡à¤¾à¤°à¥à¤• à¤®à¥‹à¤¡ à¤šà¥à¤¨à¥‡à¤‚","Switch to light mode":"à¤²à¤¾à¤‡à¤Ÿ à¤®à¥‹à¤¡ à¤šà¥à¤¨à¥‡à¤‚",
     "WORKSPACE":"कार्यस्थान","Overview":"अवलोकन","Transactions":"लेन-देन","Budgets":"बजट","Reports":"रिपोर्ट","Savings goals":"बचत लक्ष्य",
     "Make every rupee count.":"हर रुपये का सही उपयोग करें।","Small steps today build stronger financial habits tomorrow.":"आज के छोटे कदम कल बेहतर वित्तीय आदतें बनाते हैं।","Log out":"लॉग आउट",

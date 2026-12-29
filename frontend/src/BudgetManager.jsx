@@ -41,7 +41,7 @@ function formatDate(value) {
   });
 }
 
-function BudgetManager({ dataRevision = 0 }) {
+function BudgetManager({ dataRevision = 0, onActivityChanged = () => {} }) {
   const { t } = useLanguage();
   const [budgets, setBudgets] = useState([]);
   const [categories, setCategories] = useState([]);
@@ -127,6 +127,7 @@ function BudgetManager({ dataRevision = 0 }) {
         await createBudget(details);
         setNotice("Budget created.");
       }
+      onActivityChanged();
       setFormOpen(false);
       setEditingId(null);
       await loadData();
@@ -144,6 +145,7 @@ function BudgetManager({ dataRevision = 0 }) {
     setNotice("");
     try {
       await deleteBudget(budget.id);
+      onActivityChanged();
       setNotice("Budget deleted.");
       await loadData();
     } catch (deleteError) {

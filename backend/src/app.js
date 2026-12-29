@@ -1,3 +1,5 @@
+import activityRouter from "./routes/activityHistory.js";
+import { activityMongo } from "./config/mongodb.js";
 import cors from "cors";
 import express from "express";
 import helmet from "helmet";
@@ -58,6 +60,12 @@ app.get("/api/health/database", async (_request, response) => {
   }
 });
 
+app.get("/api/health/activity", async (_request, response) => {
+  const activity = await activityMongo.health();
+  return response.status(activity.connected ? 200 : 503).json({ success: activity.connected, activity });
+});
+
+app.use("/api/activity", activityRouter);
 app.use("/api/auth", authRouter);
 app.use("/api/transactions", transactionsRouter);
 app.use("/api/categories", categoriesRouter);

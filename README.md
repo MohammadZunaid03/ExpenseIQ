@@ -67,7 +67,7 @@ ExpenseIQ/
 
 ## Prerequisites
 
-- Node.js 22 or later
+- Node.js 22.24 or later (Node.js 24 in CI)
 - npm
 - PostgreSQL 14 or later
 
@@ -312,3 +312,9 @@ Never commit real credentials or .env files.
 
 ExpenseIQ is a learning and portfolio project. The dashboard is not connected to a bank or payment account. Transaction records are entered manually by the signed-in user.
 
+
+## Financial activity history
+
+PostgreSQL remains the source of truth for financial records and reports. Optional MongoDB storage records financial changes for the Activity History view. The application continues to work if MongoDB is unavailable.
+
+See [the architecture and API documentation](docs/ACTIVITY_HISTORY.md) and [the setup guide](MONGODB_SETUP_GUIDE.md) for isolated local and staging configuration.

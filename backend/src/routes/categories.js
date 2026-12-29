@@ -1,3 +1,4 @@
+import { activityHistory } from "../services/activityHistory.js";
 import { Router } from "express";
 import { getDatabasePool } from "../config/database.js";
 import { requireAuth } from "../middleware/requireAuth.js";
@@ -28,7 +29,8 @@ export function createCategoriesRouter({ getPool = getDatabasePool } = {}) {
         "INSERT INTO categories (user_id, name, type, color) VALUES ($1, $2, $3, $4) RETURNING id, name, type, color, is_default AS \"isDefault\"",
         [request.user.id, name, type, color],
       );
-      return response.status(201).json({ success: true, category: result.rows[0] });
+      activityHistory.record({ userId: request.user.id, entityType: "category", entityId: result.rows[0].id, action: "created", metadata: { type } });
+    return response.status(201).json({ success: true, category: result.rows[0] });
     } catch (error) {
       if (error.code === "23505") return response.status(409).json({ success: false, message: "You already have a category with this name and type." });
       throw error;
@@ -48,7 +50,8 @@ export function createCategoriesRouter({ getPool = getDatabasePool } = {}) {
         [name, type, color, request.params.id, request.user.id],
       );
       if (!result.rowCount) return response.status(404).json({ success: false, message: "Category not found." });
-      return response.status(200).json({ success: true, category: result.rows[0] });
+      activityHistory.record({ userId: request.user.id, entityType: "category", entityId: result.rows[0].id, action: "updated", metadata: { type } });
+    return response.status(200).json({ success: true, category: result.rows[0] });
     } catch (error) {
       if (error.code === "23505") return response.status(409).json({ success: false, message: "You already have a category with this name and type." });
       throw error;
@@ -61,6 +64,7 @@ export function createCategoriesRouter({ getPool = getDatabasePool } = {}) {
     if (!pool) return response.status(503).json({ success: false, message: "Categories are temporarily unavailable because the database is not configured." });
     const result = await pool.query("DELETE FROM categories WHERE id = $1 AND user_id = $2 RETURNING id", [request.params.id, request.user.id]);
     if (!result.rowCount) return response.status(404).json({ success: false, message: "Category not found." });
+    activityHistory.record({ userId: request.user.id, entityType: "category", entityId: result.rows[0].id, action: "deleted" });
     return response.status(200).json({ success: true, message: "Category deleted. Existing transactions are retained without a category." });
   });
 
