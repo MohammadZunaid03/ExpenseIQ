@@ -1,3 +1,4 @@
+import ActivityHistory from "./ActivityHistory.jsx";
 import { useEffect, useState } from "react";
 import AuthScreen from "./AuthScreen.jsx";
 import { useLanguage } from "./LanguageContext.jsx";
@@ -8,6 +9,7 @@ import CategoryManager from "./CategoryManager.jsx";
 import { formatWeekLabel, getWeeklyBarHeight, summarizeWeeklySpending } from "./lib/weeklySpending.js";
 import { buildReportCsv } from "./lib/reportCsv.js";
 import { fetchAllTransactions } from "./lib/fetchAllTransactions.js";
+import { applyTheme, getInitialTheme } from "./lib/themePreference.js";
 import {
   clearAccessToken,
   getCurrentUser,
@@ -37,6 +39,7 @@ function App() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [activeSection, setActiveSection] = useState(() => window.location.hash.slice(1) || "overview");
   const [authStatus, setAuthStatus] = useState("checking");
+  const [theme, setTheme] = useState(getInitialTheme);
   const [user, setUser] = useState(null);
   const [overview, setOverview] = useState(null);
   const [overviewLoading, setOverviewLoading] = useState(false);
@@ -44,11 +47,16 @@ function App() {
   const [transactionFormRequest, setTransactionFormRequest] = useState(0);
   const [weeklySpending, setWeeklySpending] = useState([]);
   const [weeklySpendingError, setWeeklySpendingError] = useState("");
-  const [transactionRefreshVersion, setTransactionRefreshVersion] = useState(0);
+  const [dataRevision, setDataRevision] = useState(0);
+  const [activityRevision, setActivityRevision] = useState(0);
   const [analytics, setAnalytics] = useState({ categories: [], months: [] });
   const [analyticsError, setAnalyticsError] = useState("");
   const [exportingReports, setExportingReports] = useState(false);
   const [exportError, setExportError] = useState("");
+
+  useEffect(() => {
+    applyTheme(theme);
+  }, [theme]);
 
   useEffect(() => {
     if (!mobileMenuOpen) return undefined;
@@ -104,7 +112,7 @@ function App() {
     return () => {
       cancelled = true;
     };
-  }, [authStatus, transactionRefreshVersion]);
+  }, [authStatus, dataRevision]);
 
   useEffect(() => {
     if (authStatus !== "signed-in") return undefined;
@@ -120,7 +128,7 @@ function App() {
     return () => {
       cancelled = true;
     };
-  }, [authStatus, transactionRefreshVersion]);
+  }, [authStatus, dataRevision]);
 
 
   useEffect(() => {
@@ -135,7 +143,15 @@ function App() {
         if (!cancelled) setAnalyticsError(error.message || "Could not load reports.");
       });
     return () => { cancelled = true; };
-  }, [authStatus, transactionRefreshVersion]);
+  }, [authStatus, dataRevision]);
+
+  function handleDataChanged() {
+    setDataRevision((value) => value + 1);
+  }
+
+  function toggleTheme() {
+    setTheme((current) => current === "dark" ? "light" : "dark");
+  }
 
   function handleAuthenticated(result) {
     storeAccessToken(result.accessToken);
@@ -190,7 +206,7 @@ function App() {
   }
 
   if (authStatus === "signed-out") {
-    return <AuthScreen onAuthenticated={handleAuthenticated} />;
+    return <AuthScreen onAuthenticated={handleAuthenticated} theme={theme} onToggleTheme={toggleTheme} />;
   }
 
   const firstName = user?.fullName?.split(" ")[0] || "there";
@@ -233,7 +249,7 @@ function App() {
         </a>
         <p className="nav-caption">{t("WORKSPACE")}</p>
         <nav id="main-navigation" className="navigation" aria-label="Main navigation">
-          {[['overview', '▦', 'Overview'], ['transactions', '↔', 'Transactions'], ['categories', '◉', 'Categories'], ['budgets', '◷', 'Budgets'], ['reports', '▥', 'Reports'], ['goals', '◎', 'Savings goals']].map(([id, icon, label]) => (
+          {[['overview', '▦', 'Overview'], ['transactions', '↔', 'Transactions'], ['categories', '◉', 'Categories'], ['budgets', '◷', 'Budgets'], ['reports', '▥', 'Reports'], ['goals', '◎', 'Savings goals'], ['activity', '◴', 'Activity History']].map(([id, icon, label]) => (
             <a key={id} className={"nav-link" + (activeSection === id ? " active" : "")} aria-current={activeSection === id ? "location" : undefined} href={"#" + id} onClick={() => { setActiveSection(id); setMobileMenuOpen(false); }}><span>{icon}</span> {t(label)}</a>
           ))}
         </nav>
@@ -262,6 +278,7 @@ function App() {
           <div className="topbar-actions">
             <label className="language-picker"><span className="visually-hidden">{t("Language")}</span><select value={language} onChange={(event) => setLanguage(event.target.value)} aria-label={t("Language")}><option value="en">English</option><option value="hi">हिन्दी</option></select></label><span className="date-label">{t("Your financial snapshot")}</span>
             <button className="primary-button" type="button" onClick={() => setTransactionFormRequest((value) => value + 1)}>{t("＋ Add transaction")}</button>
+            <button className="theme-toggle" type="button" aria-label={t(theme === "dark" ? "Switch to light mode" : "Switch to dark mode")} aria-pressed={theme === "dark"} onClick={toggleTheme}>{theme === "dark" ? "☀" : "☾"}</button>
             <button className="logout-button" type="button" onClick={handleLogout}>{t("Log out")}</button>
           </div>
         </header>
@@ -304,10 +321,10 @@ function App() {
             </div>
           </article>
 
-          <BudgetManager />
+          <BudgetManager dataRevision={dataRevision} onActivityChanged={() => setActivityRevision((n) => n + 1)} />
         </section>
 
-        <CategoryManager />
+        <CategoryManager dataRevision={dataRevision} onDataChanged={handleDataChanged} />
 
 
         <section className="panel analytics-panel">
@@ -344,8 +361,9 @@ function App() {
             )) : <p className="transaction-state">{t("No expense categories recorded this month yet.")}</p>}
           </div>
         </section>
-        <SavingsGoals />
-        <TransactionManager addFormRequest={transactionFormRequest} onTransactionsChanged={() => setTransactionRefreshVersion((value) => value + 1)} />
+        <SavingsGoals onActivityChanged={() => setActivityRevision((n) => n + 1)} />
+        <TransactionManager addFormRequest={transactionFormRequest} dataRevision={dataRevision} onTransactionsChanged={handleDataChanged} />
+        <ActivityHistory active={activeSection === "activity"} revision={dataRevision + activityRevision} />
         <p className="demo-note">{overviewError ? t(overviewError) + " " + t("Use the transactions section to review your saved records.") : t("Balance, monthly totals and weekly spending are calculated from your saved transactions.")}</p>
       </main>
     </div>
@@ -353,3 +371,4 @@ function App() {
 }
 
 export default App;
+

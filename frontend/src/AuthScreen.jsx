@@ -2,7 +2,7 @@ import { useState } from "react";
 import { loginUser, registerUser } from "./lib/api.js";
 import { useLanguage } from "./LanguageContext.jsx";
 
-function AuthScreen({ onAuthenticated }) {
+function AuthScreen({ onAuthenticated, theme = "light", onToggleTheme = () => {} }) {
   const { language, setLanguage, t } = useLanguage();
   const [mode, setMode] = useState("login");
   const [fullName, setFullName] = useState("");
@@ -50,6 +50,7 @@ function AuthScreen({ onAuthenticated }) {
 
   return (
     <main className="auth-page">
+      <button className="theme-toggle auth-theme-toggle" type="button" aria-label={t(theme === "dark" ? "Switch to light mode" : "Switch to dark mode")} aria-pressed={theme === "dark"} onClick={onToggleTheme}>{theme === "dark" ? "☀" : "☾"}</button>
       <label className="language-picker auth-language-picker"><span className="visually-hidden">{t("Language")}</span><select value={language} onChange={(event) => setLanguage(event.target.value)} aria-label={t("Language")}><option value="en">English</option><option value="hi">हिन्दी</option></select></label>
       <section className="auth-intro">
         <a className="auth-brand" href="/" aria-label="ExpenseIQ home">
@@ -159,3 +160,4 @@ function AuthScreen({ onAuthenticated }) {
 }
 
 export default AuthScreen;
+

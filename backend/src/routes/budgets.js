@@ -1,3 +1,4 @@
+import { activityHistory } from "../services/activityHistory.js";
 import { Router } from "express";
 import { getDatabasePool } from "../config/database.js";
 import { requireAuth } from "../middleware/requireAuth.js";
@@ -41,6 +42,7 @@ export function createBudgetsRouter({ getPool = getDatabasePool } = {}) {
       if (!category.rowCount) return response.status(400).json({ success: false, message: "Choose one of your expense categories or a default category." });
     }
     const result = await pool.query("INSERT INTO budgets (user_id, category_id, name, amount_limit, period_start, period_end) VALUES ($1,$2,$3,$4,$5,$6) RETURNING id", [request.user.id, categoryId, name, amountLimit, periodStart, periodEnd]);
+    activityHistory.record({ userId: request.user.id, entityType: "budget", entityId: result.rows[0].id, action: "created" });
     return response.status(201).json({ success: true, budgetId: result.rows[0].id });
   });
 
@@ -57,6 +59,7 @@ export function createBudgetsRouter({ getPool = getDatabasePool } = {}) {
     }
     const result = await pool.query("UPDATE budgets SET category_id=$1, name=$2, amount_limit=$3, period_start=$4, period_end=$5, updated_at=NOW() WHERE id=$6 AND user_id=$7 RETURNING id", [categoryId, name, amountLimit, periodStart, periodEnd, request.params.id, request.user.id]);
     if (!result.rowCount) return response.status(404).json({ success: false, message: "Budget not found." });
+    activityHistory.record({ userId: request.user.id, entityType: "budget", entityId: result.rows[0].id, action: "updated" });
     return response.status(200).json({ success: true, message: "Budget updated." });
   });
 
@@ -66,6 +69,7 @@ export function createBudgetsRouter({ getPool = getDatabasePool } = {}) {
     if (!pool) return response.status(503).json({ success: false, message: "Budgets are unavailable because the database is not configured." });
     const result = await pool.query("DELETE FROM budgets WHERE id=$1 AND user_id=$2 RETURNING id", [request.params.id, request.user.id]);
     if (!result.rowCount) return response.status(404).json({ success: false, message: "Budget not found." });
+    activityHistory.record({ userId: request.user.id, entityType: "budget", entityId: result.rows[0].id, action: "deleted" });
     return response.status(200).json({ success: true, message: "Budget deleted." });
   });
 

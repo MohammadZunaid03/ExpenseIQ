@@ -7,3 +7,4 @@ export function validateCategoryForm(form) {
   if (typeof value.color !== "string" || !/^#[\da-f]{6}$/i.test(value.color)) errors.color = "Choose a valid category color.";
   return { isValid: Object.keys(errors).length === 0, errors, value: { name, type: value.type, color: value.color } };
 }
+

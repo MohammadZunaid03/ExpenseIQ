@@ -11,7 +11,7 @@ function displayDate(value) {
   return new Date(String(value).slice(0, 10) + "T00:00:00").toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
 }
 
-export default function SavingsGoals() {
+export default function SavingsGoals({ onActivityChanged = () => {} }) {
   const { t } = useLanguage();
   const [goals, setGoals] = useState([]);
   const [form, setForm] = useState(blankForm);
@@ -87,6 +87,7 @@ export default function SavingsGoals() {
         await createSavingsGoal(details);
         setNotice("Savings goal created.");
       }
+      onActivityChanged();
       setFormOpen(false);
       setEditingId(null);
       await loadGoals();
@@ -126,6 +127,7 @@ export default function SavingsGoals() {
     setContributionSaving(true);
     try {
       await createSavingsContribution(goalId, { amount, note: contributionForm.note.trim() || null });
+      onActivityChanged();
       setContributionForm({ amount: "", note: "" });
       setContributionGoalId(null);
       await Promise.all([loadGoals(), loadContributionHistory(goalId)]);
@@ -144,6 +146,7 @@ export default function SavingsGoals() {
     setNotice("");
     try {
       await deleteSavingsGoal(goal.id);
+      onActivityChanged();
       setNotice("Savings goal deleted.");
       await loadGoals();
     } catch (deleteError) {

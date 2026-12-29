@@ -1,3 +1,4 @@
+import { activityHistory } from "../services/activityHistory.js";
 import { Router } from "express";
 import { getDatabasePool } from "../config/database.js";
 import { requireAuth } from "../middleware/requireAuth.js";
@@ -127,6 +128,7 @@ export function createTransactionsRouter({ getPool = getDatabasePool } = {}) {
       [request.user.id, categoryId, type, amount, title, description || null, paymentMethod || null, transactionDate],
     );
 
+    activityHistory.record({ userId: request.user.id, entityType: "transaction", entityId: result.rows[0].id, action: "created", metadata: { type } });
     return response.status(201).json({
       success: true,
       message: "Transaction created successfully.",
@@ -170,6 +172,7 @@ export function createTransactionsRouter({ getPool = getDatabasePool } = {}) {
       return response.status(404).json({ success: false, message: "Transaction not found." });
     }
 
+    activityHistory.record({ userId: request.user.id, entityType: "transaction", entityId: result.rows[0].id, action: "updated", metadata: { type } });
     return response.status(200).json({
       success: true,
       message: "Transaction updated successfully.",
@@ -194,6 +197,7 @@ export function createTransactionsRouter({ getPool = getDatabasePool } = {}) {
       return response.status(404).json({ success: false, message: "Transaction not found." });
     }
 
+    activityHistory.record({ userId: request.user.id, entityType: "transaction", entityId: result.rows[0].id, action: "deleted" });
     return response.status(200).json({
       success: true,
       message: "Transaction deleted successfully.",

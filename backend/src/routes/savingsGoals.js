@@ -1,3 +1,4 @@
+import { activityHistory } from "../services/activityHistory.js";
 import { Router } from "express";
 import { getDatabasePool } from "../config/database.js";
 import { requireAuth } from "../middleware/requireAuth.js";
@@ -44,6 +45,7 @@ export function createSavingsGoalsRouter({ getPool = getDatabasePool } = {}) {
       "INSERT INTO savings_goals (user_id, name, target_amount, current_amount, target_date) VALUES ($1, $2, $3, $4, $5) RETURNING id",
       [request.user.id, name, targetAmount, currentAmount, targetDate],
     );
+    activityHistory.record({ userId: request.user.id, entityType: "savings_goal", entityId: result.rows[0].id, action: "created" });
     return response.status(201).json({ success: true, message: "Savings goal created.", goalId: result.rows[0].id });
   });
 
@@ -123,6 +125,7 @@ export function createSavingsGoalsRouter({ getPool = getDatabasePool } = {}) {
     if (!contribution.id || !contribution.goalUpdated) {
       return response.status(400).json({ success: false, message: "This contribution exceeds the remaining goal amount." });
     }
+    activityHistory.record({ userId: request.user.id, entityType: "savings_goal", entityId: request.params.id, action: "updated" });
     return response.status(201).json({
       success: true,
       message: "Contribution added to your savings goal.",
@@ -142,6 +145,7 @@ export function createSavingsGoalsRouter({ getPool = getDatabasePool } = {}) {
       [name, targetAmount, currentAmount, targetDate, request.params.id, request.user.id],
     );
     if (!result.rowCount) return response.status(404).json({ success: false, message: "Savings goal not found." });
+    activityHistory.record({ userId: request.user.id, entityType: "savings_goal", entityId: result.rows[0].id, action: "updated" });
     return response.status(200).json({ success: true, message: "Savings goal updated." });
   });
 
@@ -154,6 +158,7 @@ export function createSavingsGoalsRouter({ getPool = getDatabasePool } = {}) {
       [request.params.id, request.user.id],
     );
     if (!result.rowCount) return response.status(404).json({ success: false, message: "Savings goal not found." });
+    activityHistory.record({ userId: request.user.id, entityType: "savings_goal", entityId: result.rows[0].id, action: "deleted" });
     return response.status(200).json({ success: true, message: "Savings goal deleted." });
   });
 

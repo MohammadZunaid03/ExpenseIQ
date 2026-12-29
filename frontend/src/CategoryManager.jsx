@@ -5,7 +5,7 @@ import { validateCategoryForm } from "./lib/categoryValidation.js";
 
 const EMPTY_FORM = { name: "", type: "expense", color: "#64748b" };
 
-function CategoryManager() {
+function CategoryManager({ dataRevision = 0, onDataChanged = () => {} }) {
   const { t } = useLanguage();
   const [categories, setCategories] = useState([]);
   const [form, setForm] = useState(EMPTY_FORM);
@@ -30,7 +30,7 @@ function CategoryManager() {
     }
   }
 
-  useEffect(() => { loadCategories(); }, []);
+  useEffect(() => { loadCategories(); }, [dataRevision]);
 
   function openCreate() {
     setEditingId(null);
@@ -77,8 +77,7 @@ function CategoryManager() {
       }
       setFormOpen(false);
       setEditingId(null);
-      window.dispatchEvent(new Event("expenseiq:categories-changed"));
-      await loadCategories();
+      onDataChanged();
     } catch (saveError) {
       setError(saveError.message || "Could not save this category.");
     } finally {
@@ -94,8 +93,7 @@ function CategoryManager() {
     try {
       await deleteCategory(category.id);
       setNotice("Category deleted. Existing transactions are retained without a category.");
-      window.dispatchEvent(new Event("expenseiq:categories-changed"));
-      await loadCategories();
+      onDataChanged();
     } catch (deleteError) {
       setError(deleteError.message || "Could not delete this category.");
     } finally {
@@ -141,3 +139,4 @@ function CategoryManager() {
 }
 
 export default CategoryManager;
+
