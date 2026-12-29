@@ -43,6 +43,7 @@ function TransactionManager({ addFormRequest = 0, dataRevision = 0, onTransactio
   const [filter, setFilter] = useState("all");
   const [search, setSearch] = useState("");
   const [loading, setLoading] = useState(true);
+  const [refreshVersion, setRefreshVersion] = useState(0);
   const [loadError, setLoadError] = useState("");
   const [notice, setNotice] = useState("");
   const [formOpen, setFormOpen] = useState(false);
@@ -66,7 +67,7 @@ function TransactionManager({ addFormRequest = 0, dataRevision = 0, onTransactio
   useEffect(() => {
     const loadCategories = () => getCategories().then((result) => setCategories(result.categories || [])).catch(() => setCategories([]));
     loadCategories();
-  }, [dataRevision]);
+  }, [dataRevision, refreshVersion]);
 
   useEffect(() => {
     let cancelled = false;
@@ -90,7 +91,7 @@ function TransactionManager({ addFormRequest = 0, dataRevision = 0, onTransactio
     return () => {
       cancelled = true;
     };
-  }, [filter, search, dataRevision]);
+  }, [filter, search, dataRevision, refreshVersion]);
 
   function openCreateForm() {
     setEditingId(null);
@@ -376,7 +377,7 @@ function TransactionManager({ addFormRequest = 0, dataRevision = 0, onTransactio
                     disabled={deletingId === transaction.id}
                     aria-label={t("Delete") + " " + transaction.title}
                   >
-                    {deletingId === transaction.id ? "Deleting…" : "Delete"}
+                    {deletingId === transaction.id ? t("Deleting…") : t("Delete")}
                   </button>
                 </div>
               </article>

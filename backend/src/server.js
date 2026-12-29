@@ -1,6 +1,6 @@
+import "dotenv/config";
 import { activityMongo } from "./config/mongodb.js";
 import { activityHistory } from "./services/activityHistory.js";
-import "dotenv/config";
 import app from "./app.js";
 import { closeDatabasePool } from "./config/database.js";
 

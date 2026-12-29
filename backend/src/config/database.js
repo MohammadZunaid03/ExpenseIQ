@@ -1,3 +1,4 @@
+import "dotenv/config";
 import pg from "pg";
 
 const { Pool } = pg;
@@ -15,13 +16,18 @@ const databaseSsl = process.env.NODE_ENV !== "production"
 // pg lets sslmode in the URL replace the explicit `ssl` object. Render's
 // private URL can include that option, so remove only sslmode in the explicit
 // Render mode and let the TLS object below control verification behavior.
-const databaseConnectionString = process.env.DATABASE_URL && process.env.DATABASE_SSL_MODE === "require"
-  ? (() => {
-      const url = new URL(process.env.DATABASE_URL);
-      url.searchParams.delete("sslmode");
-      return url.toString();
-    })()
-  : process.env.DATABASE_URL;
+function normalizeConnectionString(rawUrl) {
+  if (!rawUrl || process.env.DATABASE_SSL_MODE !== "require") return rawUrl;
+  try {
+    const url = new URL(rawUrl);
+    url.searchParams.delete("sslmode");
+    return url.toString();
+  } catch {
+    throw new Error("DATABASE_URL is not a valid connection URL.");
+  }
+}
+
+const databaseConnectionString = normalizeConnectionString(process.env.DATABASE_URL);
 
 const pool = databaseConnectionString
   ? new Pool({
