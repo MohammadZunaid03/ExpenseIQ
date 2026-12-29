@@ -2,19 +2,39 @@
 
 **Smart Expense & Budget Manager** — a full-stack personal finance application focused on helping people track income, understand spending, manage budgets, and build healthier financial habits.
 
-> Current status: ExpenseIQ includes account authentication, user-scoped income and expense tracking, category and budget management, a live financial overview, weekly spending, six-month cash-flow and category analytics, and savings goals with contribution history. Reports can be exported as CSV. Automated frontend and backend checks run through GitHub Actions.
+> ExpenseIQ includes account authentication, income and expense tracking, categories, budgets, financial reports, savings goals and optional MongoDB activity history. Live MongoDB staging verification remains pending.
+
+## Release status
+
+- [PR #1](https://github.com/MohammadZunaid03/ExpenseIQ/pull/1) is open. [PR #3](https://github.com/MohammadZunaid03/ExpenseIQ/pull/3) is merged.
+- [PR #4](https://github.com/MohammadZunaid03/ExpenseIQ/pull/4) merged into main at `a32b2fa01c1727f785e00062e4791b49026b0b1e`.
+- [Main CI run 151](https://github.com/MohammadZunaid03/ExpenseIQ/actions) completed successfully for that merge. See the test report for the fresh local regression results.
+- Financial activity history is implemented with best-effort writes. Live MongoDB integration and desktop/mobile staging browser tests have not yet been verified.
+- Production deployment readiness for MongoDB is pending staging verification and explicit release approval. A Vercel preview of main was visible, but production deployment of this feature was not verified.
 
 ## Technology stack
 
 | Layer | Technology |
 | --- | --- |
-| Frontend | React 19, Vite, CSS |
+| Frontend | React 19, Vite, CSS with light/dark themes |
 | Backend | Node.js, Express 5 |
-| Database | PostgreSQL |
-| Database driver | node-postgres (pg) |
+| Databases | PostgreSQL for financial records, MongoDB for optional activity history |
+| Database drivers | node-postgres (pg), official MongoDB Node.js driver |
+| Hosting configuration | Vercel frontend, Render backend and PostgreSQL |
 | Authentication | bcryptjs password hashing, JWT access tokens |
 | API style | REST |
 | CI | GitHub Actions |
+
+The current implementation uses SQL migrations and `pg` directly. Drizzle ORM and Tailwind CSS are not installed.
+
+## Architecture
+
+```text
+React → Express → PostgreSQL (users, financial records, calculations)
+                └→ MongoDB (best-effort financial activity history)
+```
+
+PostgreSQL is authoritative. MongoDB history is supplementary and may omit events during an outage. See [activity architecture](docs/ACTIVITY_HISTORY.md) and the [MongoDB setup guide](MONGODB_SETUP_GUIDE.md).
 
 ## Repository structure
 
@@ -79,7 +99,7 @@ npm install
 npm run dev
 ~~~
 
-Open http://localhost:5173.
+Open http://127.0.0.1:5176.
 
 ## Run the backend
 
@@ -283,6 +303,7 @@ Copy backend/.env.example to backend/.env and configure:
 - JWT_EXPIRES_IN: token lifetime accepted by jsonwebtoken (default: 1h)
 - TRUST_PROXY_HOPS: number of trusted reverse proxies in front of the API (default: 0; set to the hosting provider's documented hop count)
 - DATABASE_SSL_MODE: leave unset for normal certificate verification; `require` is only for the private internal Render PostgreSQL URL and keeps TLS encryption while skipping certificate identity verification for that connection
+- MONGODB_URI: optional connection URI for the activity history database
 
 For the frontend, VITE_API_BASE_URL can override the default API base URL (http://localhost:5000/api).
 

@@ -1,5 +1,11 @@
 # Financial activity history
 
+## Verification status
+
+The merged implementation is available on main. Automated tests exercise the activity service with fake dependencies. Live Atlas integration and desktop/mobile staging browser verification remain pending. See [the verification report](../MONGODB_TEST_REPORT.md) and [the setup guide](../MONGODB_SETUP_GUIDE.md) for the current staging requirements.
+
+The MongoDB connection module loads the local environment before reading `MONGODB_URI`. Hosted services can supply that variable directly. A missing URI leaves activity storage disabled while PostgreSQL financial workflows continue.
+
 PostgreSQL remains the source of truth for users, transactions, categories, budgets, savings goals and contributions. All calculations and reports continue to use PostgreSQL.
 
 ```text

@@ -1,17 +1,26 @@
-# MongoDB test report
+# MongoDB verification report
 
-## Results
+## Fresh verification
 
-- Backend regression suite passed 78 tests with zero failures or skips. New tests cover connection reuse, failure and close, optional configuration, event fields, pagination, user-scoped queries, failed writes, and financial route event integration using fake stores.
-- Frontend regression suite passed 39 tests with zero failures or skips. New checks render the activity heading and refresh control and check the presence of dark theme and narrow-screen CSS rules.
-- Frontend production build passed with the CI placeholder API URL.
+Baseline was main at `a32b2fa01c1727f785e00062e4791b49026b0b1e` (PR #4 merge). The release-readiness branch adds a local environment initialization fix and a regression test.
 
-The first backend run was blocked by sandbox loopback permissions. The suite passed after allowing local listeners. The first build lacked the required VITE_API_BASE_URL, and passed with the CI placeholder. An initial frontend render test configuration produced a JSX error after disabling the Vite config. The test configuration was corrected and the full suite passed.
+| Check | Result |
+| --- | --- |
+| Backend `npm test` after fix | 79 passed, 0 failed, 0 skipped |
+| Frontend `npm test` | 39 passed, 0 failed, 0 skipped |
+| Frontend `npm run build` | Passed with a placeholder HTTPS API URL |
+| Main GitHub Actions run 151 | Successful for the merge commit |
+| PR #4 GitHub Actions run 150 | Successful |
+| Live Atlas and PostgreSQL integration | Not run, isolated service access pending |
+| Desktop and mobile staging browser workflows | Not run, isolated staging URL unconfirmed |
+| Production deployment | Not performed or verified by this work |
 
-## Not verified
+The first local backend test run encountered sandbox loopback permission errors. The full suite passed with local listener access. Existing tests use fake database dependencies and local HTTP listeners. Frontend theme and responsive checks include automated rendering and CSS checks, which do not establish visual browser behavior.
 
-No live MongoDB or PostgreSQL integration, browser interaction, or visual viewport testing was performed. The tests use mocked storage and local HTTP listeners. Real integration needs isolated databases and synthetic records. No production resources were accessed or deployed.
+## Coverage and outstanding checks
 
-## Delivery
+Automated tests cover connection lifecycle and failures with fakes, optional storage, activity events, user-scoped queries, pagination, metadata filtering and financial route behavior. A new subprocess test covers loading the local environment before MongoDB initialization.
 
-The feature branch is based on the current PR #3 head. A draft PR against main will include the unmerged PR #3 changes in its comparison until that baseline changes. Existing PRs remain untouched. Vercel automatic deployment is disabled for this feature branch in frontend/vercel.json.
+Remaining work requires an isolated PostgreSQL database and a dedicated Atlas staging database. Verify real connection and shutdown, all financial mutations and their history, multiple synthetic users, pagination, MongoDB outage behavior, and desktop/mobile workflows including CSV and both themes. Do not use production data.
+
+No live staging URLs were established during this verification. The Vercel dashboard showed a main preview, but its database isolation was not established, so it was not used for financial tests.

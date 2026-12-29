@@ -1,3 +1,4 @@
+import "dotenv/config";
 import { MongoClient } from "mongodb";
 
 export function createMongoConnection({ uri = process.env.MONGODB_URI, Client = MongoClient } = {}) {

@@ -1,5 +1,13 @@
 # MongoDB implementation report
 
+## Release-readiness follow-up
+
+PR #4 is merged at `a32b2fa01c1727f785e00062e4791b49026b0b1e`. The follow-up loads the local environment before the MongoDB module captures its configuration, and adds `backend/tests/mongoEnvironment.test.js` to cover initialization in a fresh process. Hosted environment variables continue to work as before.
+
+The current repository uses PostgreSQL through `pg` and SQL migrations, and the official MongoDB Node.js driver for activity history. Drizzle and Tailwind are not installed. No production environment or database changes were made. Live staging verification remains pending. See the test report and setup guide for current results and requirements.
+
+The file list below describes the original PR #4 implementation.
+
 ## Architecture
 
 PostgreSQL remains authoritative for all financial data. The official MongoDB driver provides a pooled, optional store for financial activity history. Successful PostgreSQL mutations schedule best-effort writes. No authentication events are recorded. See docs/ACTIVITY_HISTORY.md for the schema, indexes, API and limitations.
