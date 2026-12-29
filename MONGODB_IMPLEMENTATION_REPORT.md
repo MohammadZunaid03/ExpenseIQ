@@ -6,6 +6,8 @@ PR #4 is merged at `a32b2fa01c1727f785e00062e4791b49026b0b1e`. The follow-up loa
 
 The current repository uses PostgreSQL through `pg` and SQL migrations, and the official MongoDB Node.js driver for activity history. Drizzle and Tailwind are not installed. No production environment or database changes were made. Live staging verification remains pending. See the test report and setup guide for current results and requirements.
 
+An Atlas Free staging deployment was created and the Render staging service was pointed at the release-readiness branch. Its build failed during PostgreSQL authentication. The Vercel preview sign-in screen loaded, including persistent dark mode. Live activity writes and authenticated workflows remain unverified.
+
 The file list below describes the original PR #4 implementation.
 
 ## Architecture

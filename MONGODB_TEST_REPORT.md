@@ -31,4 +31,3 @@ Remaining work requires an isolated PostgreSQL database and a dedicated Atlas st
 - Preview [https://expense-gn27rqlwn-zunaid-s-projects1.vercel.app](https://expense-gn27rqlwn-zunaid-s-projects1.vercel.app) loaded the sign-in screen at desktop and mobile sizes. The mobile dark theme survived refresh. No authenticated data flows were tested.
 - Atlas Free was created in a dedicated project. The application connection, real event writes, outage/recovery and pagination remain unverified.
 - No production configuration or data was changed. Release readiness remains **not approved**.
-
