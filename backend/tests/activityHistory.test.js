@@ -77,3 +77,49 @@ test("history queries use the current user and stable ordering", async () => {
   assert.deepEqual(await history.list(userId, { page: 2, limit: 20 }), { events: [], page: 2, limit: 20, total: 0 });
   assert.deepEqual(calls, [["find", { userId }], ["sort", { timestamp: -1, _id: -1 }], ["skip", 20], ["limit", 20], ["count", { userId }]]);
 });
+
+test("health check fails when ping passes but database read is unauthorized", async () => {
+  const logged = [];
+  const db = {
+    command: async () => ({ ok: 1 }),
+    collection: () => ({
+      findOne: async () => {
+        const err = new Error("not authorized on test");
+        err.name = "MongoServerError";
+        err.code = 13;
+        err.codeName = "Unauthorized";
+        throw err;
+      },
+    }),
+  };
+  class Client {
+    async connect() {}
+    db() { return db; }
+    async close() {}
+  }
+  const mongo = createMongoConnection({
+    uri: "mongodb://mock-host/",
+    Client,
+    logError: (stage, error) => logged.push({ stage, code: error?.code, codeName: error?.codeName }),
+  });
+  assert.deepEqual(await mongo.health(), { configured: true, connected: false });
+  assert.deepEqual(logged, [{ stage: "health", code: 13, codeName: "Unauthorized" }]);
+  await mongo.close();
+});
+
+test("whitespace-only MONGODB_URI is treated as unconfigured and dbName is passed explicitly", async () => {
+  const empty = createMongoConnection({ uri: "   " });
+  assert.deepEqual(await empty.health(), { configured: false, connected: false });
+  await empty.close();
+
+  const seenDbNames = [];
+  class Client {
+    async connect() {}
+    db(name) { seenDbNames.push(name); return { command: async () => ({ ok: 1 }) }; }
+    async close() {}
+  }
+  const named = createMongoConnection({ uri: "mongodb://mock-host/", dbName: "expenseiq_staging", Client });
+  assert.deepEqual(await named.health(), { configured: true, connected: true });
+  assert.deepEqual(seenDbNames, ["expenseiq_staging"]);
+  await named.close();
+});

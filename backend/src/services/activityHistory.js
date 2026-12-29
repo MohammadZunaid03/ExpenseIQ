@@ -41,7 +41,15 @@ export function createActivityHistory({ mongo = activityMongo, report = () => {}
         { key: { userId: 1, timestamp: -1, _id: -1 } },
         { key: { eventType: 1, timestamp: -1 } },
         { key: { entityType: 1, entityId: 1 } },
-      ]).catch(() => { indexes = undefined; throw new Error("Activity storage unavailable"); });
+      ]).catch((error) => {
+        indexes = undefined;
+        console.warn("activity_index_failed", {
+          name: error?.name || "Error",
+          code: error?.code ?? null,
+          codeName: error?.codeName || null,
+        });
+        throw new Error("Activity storage unavailable");
+      });
     }
     await indexes;
     return coll;
