@@ -2,7 +2,11 @@
 
 ## Staging status
 
-Atlas sign-in was required during the release review. No Atlas database or staging connection was confirmed. Render sign-in was also required. The visible Vercel main preview has not been verified as isolated staging. No production settings were changed.
+An Atlas Free deployment named `expenseiq-staging` was created in a separate ExpenseIQ staging project. Connection to the application is pending private URI entry. The existing Render staging API was switched to `fix/mongodb-release-readiness`, but its build failed because PostgreSQL rejected the configured credentials during migration. No production settings were changed.
+
+The [staging API](https://expenseiq-staging-api.onrender.com) and [preview](https://expense-gn27rqlwn-zunaid-s-projects1.vercel.app) are separate from the production services. The preview API variable was set for the release-readiness branch only. The preview sign-in screen loads, but authenticated workflows have not been verified.
+
+For the next staging attempt, enter the current isolated Neon staging connection string as `DATABASE_URL` and the Atlas staging connection string as `MONGODB_URI` directly in the Render staging environment editor. Complete any credential creation and entry yourself. Save and rebuild only the staging service. Confirm the staging frontend origin matches the staging API configuration before testing browser workflows. Never share either URI in chat.
 
 Use a dedicated Atlas Free deployment and a separate staging database name if the free option is available in your account. Confirm the deployment is free before creating it. Configure the Atlas URI privately as `MONGODB_URI` in the isolated staging API service. Keep the existing `DATABASE_URL` pointed only at isolated staging PostgreSQL. Do not copy either URI into source files or reports.
 

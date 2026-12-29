@@ -12,6 +12,10 @@
 - Financial activity history is implemented with best-effort writes. Live MongoDB integration and desktop/mobile staging browser tests have not yet been verified.
 - Production deployment readiness for MongoDB is pending staging verification and explicit release approval. A Vercel preview of main was visible, but production deployment of this feature was not verified.
 
+### Staging verification in progress
+
+An Atlas Free deployment was created in a dedicated ExpenseIQ staging project. The [Render staging API](https://expenseiq-staging-api.onrender.com) was switched to the release-readiness branch, but its build failed at PostgreSQL authentication during migration. The staging database credential needs correction and the Atlas URI still needs private entry. The [Vercel preview](https://expense-gn27rqlwn-zunaid-s-projects1.vercel.app) rendered its sign-in screen and retained the dark theme on refresh at mobile width. Authenticated workflows and live database integration remain unverified. See [the test report](MONGODB_TEST_REPORT.md). Production release is not ready.
+
 ## Technology stack
 
 | Layer | Technology |

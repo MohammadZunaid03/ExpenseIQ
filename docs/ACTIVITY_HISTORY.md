@@ -6,6 +6,8 @@ The merged implementation is available on main. Automated tests exercise the act
 
 The MongoDB connection module loads the local environment before reading `MONGODB_URI`. Hosted services can supply that variable directly. A missing URI leaves activity storage disabled while PostgreSQL financial workflows continue.
 
+The staging Atlas Free deployment has been created. The staging API build failed during PostgreSQL authentication, and the Atlas URI has not yet been configured in the staging service. See the [staging test report](../MONGODB_TEST_REPORT.md) for the preview URL and pending checks.
+
 PostgreSQL remains the source of truth for users, transactions, categories, budgets, savings goals and contributions. All calculations and reports continue to use PostgreSQL.
 
 ```text
