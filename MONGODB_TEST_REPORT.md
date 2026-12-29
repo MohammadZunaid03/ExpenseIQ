@@ -86,3 +86,29 @@ The [CI rerun](https://github.com/MohammadZunaid03/ExpenseIQ/actions/runs/525239
   - Entering the current Neon staging `DATABASE_URL` (direct host `ep-snowy-boat-borc381v.c-11.us-east-2.aws.neon.tech`, pooling OFF) and Atlas staging `MONGODB_URI` (including `/expenseiq_staging`) into Render staging `expenseiq-staging-api` and triggering **Save, rebuild, and deploy**.
   - Live `/api/health/database`, `/api/health/activity`, auth, CRUD, report CSV, activity pagination/isolation, MongoDB outage/recovery, and authenticated desktop/mobile browser testing remain blocked until that deploy succeeds.
   - Production services (`expenseiq-api`, `expenseiq-postgres`, production Vercel) were completely untouched. PR #5 remains draft and unmerged.
+
+## Live staging verification (2026-12-29, deploy `dep-dcpttgtckfvc73csi440`)
+
+After staging secrets were updated and `dep-dcpttgtckfvc73csi440` succeeded on `expenseiq-staging-api`:
+
+| Check | Result |
+| --- | --- |
+| `GET /api/health` | **PASS** — HTTP 200, `success: true`, `environment: "production"` (because `NODE_ENV=production` is required for TLS/env guards; fixed via optional `APP_ENV`) |
+| `GET /api/health/database` | **PASS** — HTTP 200, `{ configured: true, connected: true }` |
+| `GET /api/health/activity` | **PASS** — HTTP 200, `{ configured: true, connected: true }` |
+| Live API integration suite (43 checks) | **43 passed, 0 failed** — CORS allow/reject/preflight, 401 on all 9 protected routes, invalid JWT 401, register (2 users), duplicate 409, wrong password 401, login, `/auth/me`, categories/transactions/budgets/savings goals/contributions CRUD + cross-user isolation + SQL LIKE `%` escape + overflow 400, overview/weekly/category analytics, live `prepareReport` + CSV export, MongoDB activity (all 12 `entity.action` types, zero sensitive fields/`userId` leaked, pagination non-overlap/descending/invalid 400, strict user isolation), and cleanup verification |
+| MongoDB outage & recovery test (local real `MongoClient` against closed port `127.0.0.1:1`) | **5 passed, 0 failed** — `health()` returns `{ configured: true, connected: false }` in ~2s, non-blocking `record()`, `/api/activity` returns 503, `activity_write_failed` warning, retry recovery succeeds |
+| Authenticated desktop (`1366×768`) & mobile (`390×844`) Chrome CDP QA (real bundled staging frontend via local `/api` proxy to live staging API) | **20 passed, 0 failed** — registration, dashboard load, session persistence, authenticated dark mode persistence, Hindi/English toggle, UI category/transaction/budget/savings goal/contribution creation, live CSV export trigger, live MongoDB Activity History rendering, Overview totals, zero horizontal overflow (desktop & mobile `390px`), mobile menu open/close, cleanup, logout, 0 console errors, 0 failed network requests |
+| Visual screenshot audit | **Defect found & fixed** — dark mode had low contrast on `.savings-contribution-history > strong`, `.savings-contribution-row`, `.savings-contribution-row small`, and `.expense` in `frontend/src/styles.css` |
+
+### Fixes added in this follow-up
+
+- `backend/src/app.js` + `backend/.env.example` + `backend/tests/healthEnvironment.test.js`: Added `getDeploymentEnvironment()` preferring `APP_ENV` over `NODE_ENV` so staging can set `APP_ENV=staging` while keeping `NODE_ENV=production` for PostgreSQL TLS enforcement and strict env validation.
+- `frontend/src/styles.css` + `frontend/tests/darkModeContrast.test.js`: Added dark-mode contrast overrides for contribution history text, transaction `.expense` / `.income` amounts, and muted sub-labels.
+
+### Not yet verified directly
+
+- **Exact deployed commit SHA on Render `dep-dcpttgtckfvc73csi440`:** Browser subagent hit quota exhaustion (`RESOURCE_EXHAUSTED` 429) on Render dashboard after staging went live; not verified directly via Render UI/API from this session.
+- **Hosted Vercel preview authenticated flow:** `https://expense-iq-git-fix-mongodb-release-readiness-zunaid-s-projects1.vercel.app` is behind Vercel SSO Deployment Protection (302), so authenticated browser QA ran the same bundled branch frontend against the live staging API via a local `/api` proxy.
+- **Live Render staging MongoDB outage toggle:** Not performed directly on the hosted staging service because modifying `MONGODB_URI` requires manual secret entry in Render; outage/recovery was verified with a real `MongoClient` against an unreachable local endpoint.
+- Production services (`expenseiq-api`, `expenseiq-postgres`, `expense-iq-kappa.vercel.app`) were untouched. PR #5 remains draft and unmerged.

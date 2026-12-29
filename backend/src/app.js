@@ -32,11 +32,16 @@ app.use(cors({
 }));
 app.use(express.json({ limit: "1mb" }));
 
+export function getDeploymentEnvironment(env = process.env) {
+  const appEnv = typeof env.APP_ENV === "string" ? env.APP_ENV.trim() : "";
+  return appEnv || env.NODE_ENV || "development";
+}
+
 app.get("/api/health", (_request, response) => {
   response.status(200).json({
     success: true,
     message: "ExpenseIQ API is running.",
-    environment: process.env.NODE_ENV || "development",
+    environment: getDeploymentEnvironment(),
   });
 });
 

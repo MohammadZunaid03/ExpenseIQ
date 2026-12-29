@@ -26,4 +26,4 @@ The local configuration module now loads `backend/.env` before initializing Mong
 
 Leaving MONGODB_URI blank disables activity storage. Financial operations continue. MongoDB creates indexes on startup or on the next history operation after a connection becomes available.
 
-For staging, configure the URI in the staging service environment only, then restart that service. Any future production rollout requires separate approval and environment configuration. This change does not deploy anything.
+For staging, configure the URI in the staging service environment only, then restart that service. Keep `NODE_ENV=production` on hosted staging so PostgreSQL TLS verification and required env-var enforcement remain active, and set `APP_ENV=staging` so `/api/health` reports `"staging"` instead of `"production"`. Any future production rollout requires separate approval and environment configuration. This change does not deploy anything.

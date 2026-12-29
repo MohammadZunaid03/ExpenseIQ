@@ -394,6 +394,13 @@ body.navigation-open { overflow: hidden; }
 :root[data-theme="dark"] .bar { background: #28493d; }
 :root[data-theme="dark"] .theme-toggle:hover { background: #263d35; border-color: #3b8066; color: #a3edcd; }
 :root[data-theme="dark"] .theme-toggle:disabled { opacity: .5; cursor: not-allowed; }
+:root[data-theme="dark"] .savings-contribution-history > strong,
+:root[data-theme="dark"] .savings-contribution-row,
+:root[data-theme="dark"] .expense { color: var(--theme-text); }
+:root[data-theme="dark"] .savings-contribution-row small,
+:root[data-theme="dark"] .live-transaction-row .transaction-description small { color: var(--theme-muted); }
+:root[data-theme="dark"] .savings-contribution-row > strong,
+:root[data-theme="dark"] .income { color: #6ad3a8; }
 
 @media (max-width: 480px) {
   .auth-theme-toggle { top: 12px; right: 118px; }
