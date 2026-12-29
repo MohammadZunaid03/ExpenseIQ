@@ -7,8 +7,8 @@ Baseline was main at `a32b2fa01c1727f785e00062e4791b49026b0b1e` (PR #4 merge). T
 | Check | Result |
 | --- | --- |
 | Backend `npm test` after fix | 79 passed, 0 failed, 0 skipped |
-| Frontend `npm test` | 39 passed, 0 failed, 0 skipped |
-| Frontend `npm run build` | Passed with a placeholder HTTPS API URL |
+| Frontend `npm test` | 42 passed, 0 failed, 0 skipped |
+| Frontend `npm run build` | Passed with the staging HTTPS API URL |
 | Main GitHub Actions run 151 | Successful for the merge commit |
 | PR #4 GitHub Actions run 150 | Successful |
 | Atlas Free deployment | Created in a separate staging project, application connection pending |
@@ -39,3 +39,7 @@ The manual Render staging redeploy of `aec5ee6` failed during the PostgreSQL mig
 The fresh local regression run passed 79 backend and 39 frontend tests with zero failures or skips. The frontend production build passed with the staging API URL. [PR CI run](https://github.com/MohammadZunaid03/ExpenseIQ/actions/runs/52521108826) completed successfully. These automated tests use mocked databases.
 
 Live event creation, retrieval, pagination, user isolation, MongoDB outage/recovery and authenticated browser workflows remain unexecuted. No production release is ready. [PR #5](https://github.com/MohammadZunaid03/ExpenseIQ/pull/5) remains a draft.
+
+## Report export follow-up
+
+The frontend now fetches current analytics and category names when exporting. A failed or incomplete response prevents a misleading partial CSV. Three new tests cover fresh data, request failures and incomplete responses. The 42-test frontend suite and production build passed locally. CI for this follow-up is recorded separately on PR #5.

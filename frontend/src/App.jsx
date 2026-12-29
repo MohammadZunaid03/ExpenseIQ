@@ -8,7 +8,7 @@ import SavingsGoals from "./SavingsGoals.jsx";
 import CategoryManager from "./CategoryManager.jsx";
 import { formatWeekLabel, getWeeklyBarHeight, summarizeWeeklySpending } from "./lib/weeklySpending.js";
 import { buildReportCsv } from "./lib/reportCsv.js";
-import { fetchAllTransactions } from "./lib/fetchAllTransactions.js";
+import { prepareReport } from "./lib/prepareReport.js";
 import { applyTheme, getInitialTheme } from "./lib/themePreference.js";
 import {
   clearAccessToken,
@@ -163,18 +163,12 @@ function App() {
     setExportingReports(true);
     setExportError("");
     try {
-      const [transactions, categoryResult] = await Promise.all([
-        fetchAllTransactions((filters) => getTransactions(filters)),
-        getCategories().catch(() => ({ categories: [] })),
-      ]);
-      const categoryNames = new Map(
-        (categoryResult.categories || []).map((category) => [category.id, category.name]),
-      );
-      const transactionsWithCategoryNames = transactions.map((transaction) => ({
-        ...transaction,
-        categoryName: categoryNames.get(transaction.categoryId) || "Uncategorised",
-      }));
-      const csv = buildReportCsv({ ...analytics, transactions: transactionsWithCategoryNames });
+      const report = await prepareReport({
+        loadTransactions: getTransactions,
+        loadCategories: getCategories,
+        loadAnalytics: getCategorySpending,
+      });
+      const csv = buildReportCsv(report);
       const blob = new Blob(["\uFEFF", csv], { type: "text/csv;charset=utf-8;" });
       const url = URL.createObjectURL(blob);
       const link = document.createElement("a");

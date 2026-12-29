@@ -8,6 +8,7 @@
 
 - [PR #1](https://github.com/MohammadZunaid03/ExpenseIQ/pull/1) is open. [PR #3](https://github.com/MohammadZunaid03/ExpenseIQ/pull/3) is merged.
 - [PR #4](https://github.com/MohammadZunaid03/ExpenseIQ/pull/4) merged into main at `a32b2fa01c1727f785e00062e4791b49026b0b1e`.
+- [PR #5](https://github.com/MohammadZunaid03/ExpenseIQ/pull/5) is a draft for release-readiness fixes and verification. Its staging database checks remain blocked.
 - [Main CI run 151](https://github.com/MohammadZunaid03/ExpenseIQ/actions) completed successfully for that merge. See the test report for the fresh local regression results.
 - Financial activity history is implemented with best-effort writes. Live MongoDB integration and desktop/mobile staging browser tests have not yet been verified.
 - Production deployment readiness for MongoDB is pending staging verification and explicit release approval. A Vercel preview of main was visible, but production deployment of this feature was not verified.
@@ -39,6 +40,14 @@ React → Express → PostgreSQL (users, financial records, calculations)
 ```
 
 PostgreSQL is authoritative. MongoDB history is supplementary and may omit events during an outage. See [activity architecture](docs/ACTIVITY_HISTORY.md) and the [MongoDB setup guide](MONGODB_SETUP_GUIDE.md).
+
+## Preview and staging deployment
+
+The Vercel project uses `frontend` as its root, `npm ci` to install and `npm run build` to build. For a preview, set `VITE_API_BASE_URL` for the staging branch to the staging API URL ending in `/api`, then create a Preview deployment from that branch. Do not change the Production environment.
+
+The separate Render staging web service uses `backend` as its root. Install with `npm ci`, apply the existing migrations against the isolated staging PostgreSQL database, and start with `npm start`. Configure `DATABASE_URL`, `MONGODB_URI`, `CLIENT_ORIGIN`, `JWT_SECRET` and `NODE_ENV` privately in that staging service. Check `/api/health`, `/api/health/database` and `/api/health/activity` after deployment. The root `render.yaml` describes the existing Render blueprint and should not be applied to staging without reviewing its resource names and database bindings.
+
+The [latest verified preview](https://expense-6vwlk6c4o-zunaid-s-projects1.vercel.app) loaded its sign-in screen. Staging API deployment remains blocked at PostgreSQL authentication, so full browser workflows and live MongoDB integration have not passed. See the [test report](MONGODB_TEST_REPORT.md) for results.
 
 ## Repository structure
 

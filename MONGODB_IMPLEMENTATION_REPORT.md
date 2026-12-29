@@ -10,6 +10,8 @@ An Atlas Free staging deployment was created and the Render staging service was 
 
 The latest manual redeploy failed at the same PostgreSQL authentication step. The staging service did not list `MONGODB_URI` among its saved variables. Fresh local regression suites and the frontend build passed. No application code changes were made for this attempt.
 
+The subsequent release-readiness follow-up refreshes analytics and category names during CSV preparation and reports incomplete responses. `frontend/src/lib/prepareReport.js` and `frontend/tests/prepareReport.test.js` contain the preparation logic and regression tests. The frontend suite now has 42 passing tests. Live staging verification remains blocked.
+
 The file list below describes the original PR #4 implementation.
 
 ## Architecture
